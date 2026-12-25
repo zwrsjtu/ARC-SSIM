@@ -1,0 +1,20 @@
+Dataset: Deep Blending Playroom (primary), DrJohnson (optional)
+Source URL: https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/datasets/input/tandt_db.zip
+Archive byte count (from HTTP Content-Length): 682,628,995 bytes (651 MiB / 652M by du)
+Archive path: /root/autodl-tmp/datasets/tandt_db.zip
+Extracted root: /root/autodl-tmp/datasets/tandt_db
+Download: completed with wget continuation/retry support; source returned HTTP 200.
+Integrity: `unzip -t` completed; no errors detected in compressed data.
+SHA-256: 816e62f22a161abbfe841d2a6b10cdf036e297c9fa289b3bfeee9c6ec526d7e1
+
+Playroom actual source path: /root/autodl-tmp/datasets/tandt_db/db/playroom
+Playroom images: /root/autodl-tmp/datasets/tandt_db/db/playroom/images (225 images; each 1264x832 pixels)
+Playroom COLMAP reconstruction: /root/autodl-tmp/datasets/tandt_db/db/playroom/sparse/0
+Playroom required files present: cameras.bin, images.bin, points3D.bin
+
+DrJohnson actual source path: /root/autodl-tmp/datasets/tandt_db/db/drjohnson
+DrJohnson images: /root/autodl-tmp/datasets/tandt_db/db/drjohnson/images (263 images)
+DrJohnson COLMAP reconstruction: /root/autodl-tmp/datasets/tandt_db/db/drjohnson/sparse/0
+DrJohnson required files present: cameras.bin, images.bin, points3D.bin
+
+No full Mip-NeRF 360 data or 3DGS pretrained model was downloaded. The official metrics.py LPIPS evaluation required VGG16 ImageNet weights and the LPIPS VGG checkpoint; these metric-only weights are cached under /root/autodl-tmp/torch_cache. The Playroom data is from the requested original 3DGS T&T+DB COLMAP archive. Exact train/test split is produced by the checked-out code's `--eval` option and is recorded in the experiment logs.

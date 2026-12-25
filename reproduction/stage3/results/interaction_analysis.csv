@@ -1,0 +1,2 @@
+scope,T_A_s,T_B_s,T_C_s,T_D_s,T_D_expected_s,interaction_s,interaction_independent_se_s,block_interaction_sample_sd_s,arc_speedup_vs_A,fused_speedup_vs_A,combined_speedup_vs_A,incremental_speedup_D_vs_B,additional_time_reduction_vs_B
+E2E training means over 3 independent runs,308.7673349483333,221.674979345,255.56478485466667,179.00009026533334,168.47242925133332,10.527661013999989,4.129009543444625,7.118276599463225,1.3928831113943114,1.2081763734542754,1.7249563086289224,1.2384070813395083,0.19251107727972464

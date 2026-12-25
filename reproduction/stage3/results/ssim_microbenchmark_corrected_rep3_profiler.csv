@@ -1,0 +1,244 @@
+rep,resolution,backend,scope,cuda_device_event_count,event_name,event_count,self_device_time_us
+3,640x480,torch,forward,28,TOTAL_CUDA_DEVICE_EVENTS,28,
+3,640x480,torch,forward,,aten::div,2,10.000000
+3,640x480,torch,forward,,aten::_conv_depthwise2d,5,712.000000
+3,640x480,torch,forward,,cudaLaunchKernel,26,163.000000
+3,640x480,torch,forward,,"void at::native::(anonymous namespace)::conv_depthwise2d_forward_kernel<0, float, int>(at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 1ul, at::DefaultPtrTraits, int>, bool, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)",5,712.000000
+3,640x480,torch,forward,,aten::pow,2,20.000000
+3,640x480,torch,forward,,aten::mul,8,90.000000
+3,640x480,torch,forward,,aten::sub,3,33.000000
+3,640x480,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2> >(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2>)",2,20.000000
+3,640x480,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3>)",6,70.000000
+3,640x480,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",5,63.000000
+3,640x480,torch,forward,,aten::add,6,50.000000
+3,640x480,torch,forward,,aten::mean,1,6.000000
+3,640x480,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)",2,20.000000
+3,640x480,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2> >(int, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2>)",4,20.000000
+3,640x480,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3>)",1,10.000000
+3,640x480,torch,forward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,6.000000
+3,640x480,torch,forward_backward,61,TOTAL_CUDA_DEVICE_EVENTS,61,
+3,640x480,torch,forward_backward,,aten::fill_,3,6.000000
+3,640x480,torch,forward_backward,,aten::div,6,55.000000
+3,640x480,torch,forward_backward,,aten::copy_,4,18.000000
+3,640x480,torch,forward_backward,,cudaMemcpyAsync,3,14.000000
+3,640x480,torch,forward_backward,,aten::_conv_depthwise2d,5,712.000000
+3,640x480,torch,forward_backward,,cudaLaunchKernel,57,39.000000
+3,640x480,torch,forward_backward,,"void at::native::(anonymous namespace)::conv_depthwise2d_forward_kernel<0, float, int>(at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 1ul, at::DefaultPtrTraits, int>, bool, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)",5,712.000000
+3,640x480,torch,forward_backward,,aten::pow,3,20.000000
+3,640x480,torch,forward_backward,,aten::mul,21,239.000000
+3,640x480,torch,forward_backward,,aten::sub,3,33.000000
+3,640x480,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2> >(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2>)",2,20.000000
+3,640x480,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3>)",16,195.000000
+3,640x480,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",11,123.000000
+3,640x480,torch,forward_backward,,aten::add,6,50.000000
+3,640x480,torch,forward_backward,,aten::mean,1,6.000000
+3,640x480,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)",5,44.000000
+3,640x480,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2> >(int, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2>)",4,20.000000
+3,640x480,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3>)",4,51.000000
+3,640x480,torch,forward_backward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,6.000000
+3,640x480,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, at::detail::Array<char*, 1> >(int, at::native::FillFunctor<float>, at::detail::Array<char*, 1>)",2,6.000000
+3,640x480,torch,forward_backward,,"void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",1,4.000000
+3,640x480,torch,forward_backward,,aten::neg,3,28.000000
+3,640x480,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, at::detail::Array<char*, 2> >(int, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, at::detail::Array<char*, 2>)",3,28.000000
+3,640x480,torch,forward_backward,,aten::add_,6,60.000000
+3,640x480,torch,forward_backward,,aten::convolution_backward,3,469.000000
+3,640x480,torch,forward_backward,,"void at::native::(anonymous namespace)::conv_depthwise2d_backward_kernel<0, 1, float, int>(at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)",3,469.000000
+3,640x480,torch,forward_backward,,Memcpy DtoD (Device -> Device),2,18.000000
+3,640x480,fused,forward,7,TOTAL_CUDA_DEVICE_EVENTS,7,
+3,640x480,fused,forward,,FusedSSIMMap,1,47.000000
+3,640x480,fused,forward,,aten::fill_,4,18.000000
+3,640x480,fused,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, at::detail::Array<char*, 1> >(int, at::native::FillFunctor<float>, at::detail::Array<char*, 1>)",4,18.000000
+3,640x480,fused,forward,,"fusedssimCUDA(int, int, int, float, float, float const*, float const*, float*, float*, float*, float*)",1,47.000000
+3,640x480,fused,forward,,aten::mean,1,8.000000
+3,640x480,fused,forward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,8.000000
+3,640x480,fused,forward_backward,11,TOTAL_CUDA_DEVICE_EVENTS,11,
+3,640x480,fused,forward_backward,,FusedSSIMMap,1,47.000000
+3,640x480,fused,forward_backward,,aten::fill_,6,23.000000
+3,640x480,fused,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, at::detail::Array<char*, 1> >(int, at::native::FillFunctor<float>, at::detail::Array<char*, 1>)",6,23.000000
+3,640x480,fused,forward_backward,,"fusedssimCUDA(int, int, int, float, float, float const*, float const*, float*, float*, float*, float*)",1,47.000000
+3,640x480,fused,forward_backward,,aten::mean,1,8.000000
+3,640x480,fused,forward_backward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,8.000000
+3,640x480,fused,forward_backward,,aten::div,1,4.000000
+3,640x480,fused,forward_backward,,"void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",1,4.000000
+3,640x480,fused,forward_backward,,FusedSSIMMapBackward,1,63.000000
+3,640x480,fused,forward_backward,,"fusedssim_backwardCUDA(int, int, int, float, float, float const*, float const*, float const*, float*, float const*, float const*, float const*)",1,63.000000
+3,1264x832,torch,forward,28,TOTAL_CUDA_DEVICE_EVENTS,28,
+3,1264x832,torch,forward,,aten::div,2,47.000000
+3,1264x832,torch,forward,,aten::_conv_depthwise2d,5,2786.000000
+3,1264x832,torch,forward,,"void at::native::(anonymous namespace)::conv_depthwise2d_forward_kernel<0, float, int>(at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 1ul, at::DefaultPtrTraits, int>, bool, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)",5,2786.000000
+3,1264x832,torch,forward,,aten::pow,2,64.000000
+3,1264x832,torch,forward,,aten::mul,8,318.000000
+3,1264x832,torch,forward,,aten::sub,3,141.000000
+3,1264x832,torch,forward,,aten::add,6,223.000000
+3,1264x832,torch,forward,,aten::mean,1,23.000000
+3,1264x832,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2> >(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2>)",2,64.000000
+3,1264x832,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3>)",6,254.000000
+3,1264x832,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",5,236.000000
+3,1264x832,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)",2,64.000000
+3,1264x832,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2> >(int, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2>)",4,128.000000
+3,1264x832,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3>)",1,47.000000
+3,1264x832,torch,forward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,23.000000
+3,1264x832,torch,forward_backward,61,TOTAL_CUDA_DEVICE_EVENTS,61,
+3,1264x832,torch,forward_backward,,aten::fill_,3,16.000000
+3,1264x832,torch,forward_backward,,aten::div,6,202.000000
+3,1264x832,torch,forward_backward,,aten::copy_,4,64.000000
+3,1264x832,torch,forward_backward,,aten::_conv_depthwise2d,5,2561.000000
+3,1264x832,torch,forward_backward,,"void at::native::(anonymous namespace)::conv_depthwise2d_forward_kernel<0, float, int>(at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 1ul, at::DefaultPtrTraits, int>, bool, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)",5,2561.000000
+3,1264x832,torch,forward_backward,,aten::pow,3,64.000000
+3,1264x832,torch,forward_backward,,aten::mul,21,884.000000
+3,1264x832,torch,forward_backward,,aten::sub,3,141.000000
+3,1264x832,torch,forward_backward,,aten::add,6,222.000000
+3,1264x832,torch,forward_backward,,aten::mean,1,23.000000
+3,1264x832,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2> >(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2>)",2,64.000000
+3,1264x832,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3>)",16,724.000000
+3,1264x832,torch,forward_backward,,aten::neg,3,95.000000
+3,1264x832,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",11,518.000000
+3,1264x832,torch,forward_backward,,aten::add_,6,283.000000
+3,1264x832,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)",5,160.000000
+3,1264x832,torch,forward_backward,,aten::convolution_backward,3,1654.000000
+3,1264x832,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2> >(int, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2>)",4,128.000000
+3,1264x832,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3>)",4,188.000000
+3,1264x832,torch,forward_backward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,23.000000
+3,1264x832,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, at::detail::Array<char*, 1> >(int, at::native::FillFunctor<float>, at::detail::Array<char*, 1>)",2,16.000000
+3,1264x832,torch,forward_backward,,"void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",1,14.000000
+3,1264x832,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, at::detail::Array<char*, 2> >(int, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, at::detail::Array<char*, 2>)",3,95.000000
+3,1264x832,torch,forward_backward,,"void at::native::(anonymous namespace)::conv_depthwise2d_backward_kernel<0, 1, float, int>(at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)",3,1654.000000
+3,1264x832,torch,forward_backward,,Memcpy DtoD (Device -> Device),2,64.000000
+3,1264x832,fused,forward,7,TOTAL_CUDA_DEVICE_EVENTS,7,
+3,1264x832,fused,forward,,FusedSSIMMap,1,172.000000
+3,1264x832,fused,forward,,aten::fill_,4,61.000000
+3,1264x832,fused,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, at::detail::Array<char*, 1> >(int, at::native::FillFunctor<float>, at::detail::Array<char*, 1>)",4,61.000000
+3,1264x832,fused,forward,,"fusedssimCUDA(int, int, int, float, float, float const*, float const*, float*, float*, float*, float*)",1,172.000000
+3,1264x832,fused,forward,,aten::mean,1,23.000000
+3,1264x832,fused,forward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,23.000000
+3,1264x832,fused,forward_backward,11,TOTAL_CUDA_DEVICE_EVENTS,11,
+3,1264x832,fused,forward_backward,,FusedSSIMMap,1,171.000000
+3,1264x832,fused,forward_backward,,aten::fill_,6,75.000000
+3,1264x832,fused,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, at::detail::Array<char*, 1> >(int, at::native::FillFunctor<float>, at::detail::Array<char*, 1>)",6,75.000000
+3,1264x832,fused,forward_backward,,"fusedssimCUDA(int, int, int, float, float, float const*, float const*, float*, float*, float*, float*)",1,171.000000
+3,1264x832,fused,forward_backward,,aten::mean,1,22.000000
+3,1264x832,fused,forward_backward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,22.000000
+3,1264x832,fused,forward_backward,,aten::div,1,14.000000
+3,1264x832,fused,forward_backward,,"void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",1,14.000000
+3,1264x832,fused,forward_backward,,FusedSSIMMapBackward,1,212.000000
+3,1264x832,fused,forward_backward,,"fusedssim_backwardCUDA(int, int, int, float, float, float const*, float const*, float const*, float*, float const*, float const*, float const*)",1,212.000000
+3,1332x876,torch,forward,28,TOTAL_CUDA_DEVICE_EVENTS,28,
+3,1332x876,torch,forward,,aten::div,2,53.000000
+3,1332x876,torch,forward,,aten::_conv_depthwise2d,5,3313.000000
+3,1332x876,torch,forward,,"void at::native::(anonymous namespace)::conv_depthwise2d_forward_kernel<0, float, int>(at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 1ul, at::DefaultPtrTraits, int>, bool, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)",5,3313.000000
+3,1332x876,torch,forward,,aten::pow,2,72.000000
+3,1332x876,torch,forward,,aten::mul,8,351.000000
+3,1332x876,torch,forward,,aten::sub,3,157.000000
+3,1332x876,torch,forward,,aten::add,6,245.000000
+3,1332x876,torch,forward,,aten::mean,1,25.000000
+3,1332x876,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2> >(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2>)",2,72.000000
+3,1332x876,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3>)",6,280.000000
+3,1332x876,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",5,261.000000
+3,1332x876,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)",2,71.000000
+3,1332x876,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2> >(int, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2>)",4,141.000000
+3,1332x876,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3>)",1,53.000000
+3,1332x876,torch,forward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,25.000000
+3,1332x876,torch,forward_backward,61,TOTAL_CUDA_DEVICE_EVENTS,61,
+3,1332x876,torch,forward_backward,,aten::fill_,3,18.000000
+3,1332x876,torch,forward_backward,,aten::div,6,225.000000
+3,1332x876,torch,forward_backward,,aten::copy_,4,77.000000
+3,1332x876,torch,forward_backward,,aten::_conv_depthwise2d,5,3101.000000
+3,1332x876,torch,forward_backward,,"void at::native::(anonymous namespace)::conv_depthwise2d_forward_kernel<0, float, int>(at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 1ul, at::DefaultPtrTraits, int>, bool, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)",5,3101.000000
+3,1332x876,torch,forward_backward,,aten::pow,3,72.000000
+3,1332x876,torch,forward_backward,,aten::mul,21,979.000000
+3,1332x876,torch,forward_backward,,aten::sub,3,159.000000
+3,1332x876,torch,forward_backward,,aten::add,6,245.000000
+3,1332x876,torch,forward_backward,,aten::mean,1,25.000000
+3,1332x876,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2> >(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2>)",2,72.000000
+3,1332x876,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3>)",16,803.000000
+3,1332x876,torch,forward_backward,,aten::neg,3,106.000000
+3,1332x876,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",11,575.000000
+3,1332x876,torch,forward_backward,,aten::add_,6,312.000000
+3,1332x876,torch,forward_backward,,aten::convolution_backward,3,2042.000000
+3,1332x876,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)",5,176.000000
+3,1332x876,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2> >(int, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2>)",4,141.000000
+3,1332x876,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3>)",4,209.000000
+3,1332x876,torch,forward_backward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,25.000000
+3,1332x876,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, at::detail::Array<char*, 1> >(int, at::native::FillFunctor<float>, at::detail::Array<char*, 1>)",2,18.000000
+3,1332x876,torch,forward_backward,,"void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",1,16.000000
+3,1332x876,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, at::detail::Array<char*, 2> >(int, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, at::detail::Array<char*, 2>)",3,106.000000
+3,1332x876,torch,forward_backward,,"void at::native::(anonymous namespace)::conv_depthwise2d_backward_kernel<0, 1, float, int>(at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)",3,2042.000000
+3,1332x876,torch,forward_backward,,Memcpy DtoD (Device -> Device),2,77.000000
+3,1332x876,fused,forward,7,TOTAL_CUDA_DEVICE_EVENTS,7,
+3,1332x876,fused,forward,,FusedSSIMMap,1,235.000000
+3,1332x876,fused,forward,,aten::fill_,4,67.000000
+3,1332x876,fused,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, at::detail::Array<char*, 1> >(int, at::native::FillFunctor<float>, at::detail::Array<char*, 1>)",4,67.000000
+3,1332x876,fused,forward,,"fusedssimCUDA(int, int, int, float, float, float const*, float const*, float*, float*, float*, float*)",1,235.000000
+3,1332x876,fused,forward,,aten::mean,1,25.000000
+3,1332x876,fused,forward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,25.000000
+3,1332x876,fused,forward_backward,11,TOTAL_CUDA_DEVICE_EVENTS,11,
+3,1332x876,fused,forward_backward,,FusedSSIMMap,1,234.000000
+3,1332x876,fused,forward_backward,,aten::fill_,6,85.000000
+3,1332x876,fused,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, at::detail::Array<char*, 1> >(int, at::native::FillFunctor<float>, at::detail::Array<char*, 1>)",6,85.000000
+3,1332x876,fused,forward_backward,,"fusedssimCUDA(int, int, int, float, float, float const*, float const*, float*, float*, float*, float*)",1,234.000000
+3,1332x876,fused,forward_backward,,aten::mean,1,25.000000
+3,1332x876,fused,forward_backward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,25.000000
+3,1332x876,fused,forward_backward,,aten::div,1,17.000000
+3,1332x876,fused,forward_backward,,"void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",1,17.000000
+3,1332x876,fused,forward_backward,,FusedSSIMMapBackward,1,303.000000
+3,1332x876,fused,forward_backward,,"fusedssim_backwardCUDA(int, int, int, float, float, float const*, float const*, float const*, float*, float const*, float const*, float const*)",1,303.000000
+3,1920x1080,torch,forward,28,TOTAL_CUDA_DEVICE_EVENTS,28,
+3,1920x1080,torch,forward,,aten::div,2,91.000000
+3,1920x1080,torch,forward,,aten::_conv_depthwise2d,5,5955.000000
+3,1920x1080,torch,forward,,"void at::native::(anonymous namespace)::conv_depthwise2d_forward_kernel<0, float, int>(at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 1ul, at::DefaultPtrTraits, int>, bool, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)",5,5955.000000
+3,1920x1080,torch,forward,,aten::pow,2,124.000000
+3,1920x1080,torch,forward,,aten::mul,8,613.000000
+3,1920x1080,torch,forward,,aten::sub,3,275.000000
+3,1920x1080,torch,forward,,aten::add,6,430.000000
+3,1920x1080,torch,forward,,aten::mean,1,38.000000
+3,1920x1080,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2> >(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2>)",2,124.000000
+3,1920x1080,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3>)",6,489.000000
+3,1920x1080,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",5,457.000000
+3,1920x1080,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)",2,124.000000
+3,1920x1080,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2> >(int, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2>)",4,248.000000
+3,1920x1080,torch,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3>)",1,91.000000
+3,1920x1080,torch,forward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,38.000000
+3,1920x1080,torch,forward_backward,61,TOTAL_CUDA_DEVICE_EVENTS,61,
+3,1920x1080,torch,forward_backward,,aten::fill_,3,30.000000
+3,1920x1080,torch,forward_backward,,aten::div,6,396.000000
+3,1920x1080,torch,forward_backward,,aten::copy_,4,125.000000
+3,1920x1080,torch,forward_backward,,aten::_conv_depthwise2d,5,5531.000000
+3,1920x1080,torch,forward_backward,,"void at::native::(anonymous namespace)::conv_depthwise2d_forward_kernel<0, float, int>(at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 1ul, at::DefaultPtrTraits, int>, bool, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)",5,5531.000000
+3,1920x1080,torch,forward_backward,,aten::pow,3,124.000000
+3,1920x1080,torch,forward_backward,,aten::mul,21,1714.000000
+3,1920x1080,torch,forward_backward,,aten::sub,3,273.000000
+3,1920x1080,torch,forward_backward,,aten::add,6,432.000000
+3,1920x1080,torch,forward_backward,,aten::mean,1,38.000000
+3,1920x1080,torch,forward_backward,,aten::neg,3,185.000000
+3,1920x1080,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2> >(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, at::detail::Array<char*, 2>)",2,124.000000
+3,1920x1080,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 3>)",16,1404.000000
+3,1920x1080,torch,forward_backward,,aten::add_,6,548.000000
+3,1920x1080,torch,forward_backward,,aten::convolution_backward,3,3441.000000
+3,1920x1080,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",11,1005.000000
+3,1920x1080,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)",5,310.000000
+3,1920x1080,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2> >(int, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char*, 2>)",4,248.000000
+3,1920x1080,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> >, at::detail::Array<char*, 3>)",4,367.000000
+3,1920x1080,torch,forward_backward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,38.000000
+3,1920x1080,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, at::detail::Array<char*, 1> >(int, at::native::FillFunctor<float>, at::detail::Array<char*, 1>)",2,30.000000
+3,1920x1080,torch,forward_backward,,"void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",1,29.000000
+3,1920x1080,torch,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, at::detail::Array<char*, 2> >(int, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, at::detail::Array<char*, 2>)",3,185.000000
+3,1920x1080,torch,forward_backward,,"void at::native::(anonymous namespace)::conv_depthwise2d_backward_kernel<0, 1, float, int>(at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, at::GenericPackedTensorAccessor<float, 4ul, at::DefaultPtrTraits, int>, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)",3,3441.000000
+3,1920x1080,torch,forward_backward,,Memcpy DtoD (Device -> Device),2,125.000000
+3,1920x1080,fused,forward,7,TOTAL_CUDA_DEVICE_EVENTS,7,
+3,1920x1080,fused,forward,,FusedSSIMMap,1,391.000000
+3,1920x1080,fused,forward,,aten::fill_,4,118.000000
+3,1920x1080,fused,forward,,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, at::detail::Array<char*, 1> >(int, at::native::FillFunctor<float>, at::detail::Array<char*, 1>)",4,118.000000
+3,1920x1080,fused,forward,,aten::mean,1,38.000000
+3,1920x1080,fused,forward,,"fusedssimCUDA(int, int, int, float, float, float const*, float const*, float*, float*, float*, float*)",1,391.000000
+3,1920x1080,fused,forward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,38.000000
+3,1920x1080,fused,forward_backward,11,TOTAL_CUDA_DEVICE_EVENTS,11,
+3,1920x1080,fused,forward_backward,,FusedSSIMMap,1,363.000000
+3,1920x1080,fused,forward_backward,,aten::fill_,6,149.000000
+3,1920x1080,fused,forward_backward,,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, at::detail::Array<char*, 1> >(int, at::native::FillFunctor<float>, at::detail::Array<char*, 1>)",6,149.000000
+3,1920x1080,fused,forward_backward,,aten::mean,1,38.000000
+3,1920x1080,fused,forward_backward,,"fusedssimCUDA(int, int, int, float, float, float const*, float const*, float*, float*, float*, float*)",1,363.000000
+3,1920x1080,fused,forward_backward,,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4>)",1,38.000000
+3,1920x1080,fused,forward_backward,,aten::div,1,29.000000
+3,1920x1080,fused,forward_backward,,"void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",1,29.000000
+3,1920x1080,fused,forward_backward,,FusedSSIMMapBackward,1,475.000000
+3,1920x1080,fused,forward_backward,,"fusedssim_backwardCUDA(int, int, int, float, float, float const*, float const*, float const*, float*, float const*, float const*, float const*)",1,475.000000

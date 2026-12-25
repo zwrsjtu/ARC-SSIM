@@ -1,0 +1,3 @@
+pixel_channel,pixel_y,pixel_x,location,epsilon,torch_analytic,torch_finite_difference,torch_absolute_error,fused_analytic,fused_finite_difference,fused_absolute_error
+1,32,35,interior,0.01,-8.63501918502e-05,-8.94069671631e-05,3.05677531287e-06,-8.63501772983e-05,-8.94069671631e-05,3.05678986479e-06
+0,0,0,boundary,0.01,8.52211669553e-05,8.49366188049e-05,2.84548150375e-07,8.52211669553e-05,8.49366188049e-05,2.84548150375e-07

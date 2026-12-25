@@ -1,0 +1,58 @@
+method,metric,n_runs,mean,sample_sd_between_runs,unit,scope
+baseline,training_time_s,3,280.673957667,1.082467110,s,between independent training runs
+baseline,training_loop_time_s,3,244.333333333,1.527525232,s,between independent training runs
+baseline,iteration_time_cuda_event_ms_mean,3,28.826102824,0.229317088,ms,between independent training runs
+baseline,iterations_per_second_loop,3,28.650131168,0.178769209,iter/s,between independent training runs
+baseline,iterations_per_second_e2e,3,24.940217025,0.096193753,iter/s,between independent training runs
+baseline,peak_gpu_memory_mb,3,3830.333333333,281.434421017,MiB,between independent training runs
+baseline,gpu_utilization_mean_pct,3,77.761441180,0.447786674,%,between independent training runs
+baseline,PSNR,3,29.490528107,0.059831896,dB,between independent training runs
+baseline,SSIM,3,0.897623718,0.000559925,,between independent training runs
+baseline,LPIPS,3,0.287752102,0.000530819,,between independent training runs
+baseline,gaussian_count,3,1576673.000000000,2500.160194868,count,between independent training runs
+baseline,final_training_loss,3,0.025655400,0.000094657,,between independent training runs
+sw_b,training_time_s,3,197.973006667,1.046028187,s,between independent training runs
+sw_b,training_loop_time_s,3,161.666666667,1.154700538,s,between independent training runs
+sw_b,iteration_time_cuda_event_ms_mean,3,16.994826589,0.153064521,ms,between independent training runs
+sw_b,iterations_per_second_loop,3,43.300435672,0.308002278,iter/s,between independent training runs
+sw_b,iterations_per_second_e2e,3,35.359013837,0.186824835,iter/s,between independent training runs
+sw_b,peak_gpu_memory_mb,3,3843.666666667,260.048713385,MiB,between independent training runs
+sw_b,gpu_utilization_mean_pct,3,72.202397879,0.612320233,%,between independent training runs
+sw_b,PSNR,3,29.457462946,0.055101459,dB,between independent training runs
+sw_b,SSIM,3,0.897326489,0.000515664,,between independent training runs
+sw_b,LPIPS,3,0.286994030,0.001064643,,between independent training runs
+sw_b,gaussian_count,3,1576447.333333333,3789.399996481,count,between independent training runs
+sw_b,final_training_loss,3,0.025897157,0.000126185,,between independent training runs
+sw_s,training_time_s,3,249.636302000,2.960806669,s,between independent training runs
+sw_s,training_loop_time_s,3,213.000000000,3.000000000,s,between independent training runs
+sw_s,iteration_time_cuda_event_ms_mean,3,24.356518933,0.461953076,ms,between independent training runs
+sw_s,iterations_per_second_loop,3,32.868196835,0.462978269,iter/s,between independent training runs
+sw_s,iterations_per_second_e2e,3,28.043429583,0.333390568,iter/s,between independent training runs
+sw_s,peak_gpu_memory_mb,3,3653.000000000,184.835061609,MiB,between independent training runs
+sw_s,gpu_utilization_mean_pct,3,75.474902583,1.216702132,%,between independent training runs
+sw_s,PSNR,3,29.411986669,0.126972519,dB,between independent training runs
+sw_s,SSIM,3,0.897150318,0.000457569,,between independent training runs
+sw_s,LPIPS,3,0.287149509,0.000100067,,between independent training runs
+sw_s,gaussian_count,3,1573264.333333333,6049.556209618,count,between independent training runs
+sw_s,final_training_loss,3,0.025637342,0.000069830,,between independent training runs
+baseline,end_to_end_speedup_vs_baseline,3,1.000000000,NA,×,ratio of method mean to baseline mean
+baseline,training_loop_speedup_vs_baseline,3,1.000000000,NA,×,ratio of method mean to baseline mean
+baseline,cuda_event_interval_speedup_vs_baseline,3,1.000000000,NA,×,ratio of method mean to baseline mean
+sw_b,end_to_end_speedup_vs_baseline,3,1.417738521,NA,×,ratio of method mean to baseline mean
+sw_b,training_loop_speedup_vs_baseline,3,1.511340206,NA,×,ratio of method mean to baseline mean
+sw_b,cuda_event_interval_speedup_vs_baseline,3,1.696169283,NA,×,ratio of method mean to baseline mean
+sw_s,end_to_end_speedup_vs_baseline,3,1.124331499,NA,×,ratio of method mean to baseline mean
+sw_s,training_loop_speedup_vs_baseline,3,1.147104851,NA,×,ratio of method mean to baseline mean
+sw_s,cuda_event_interval_speedup_vs_baseline,3,1.183506679,NA,×,ratio of method mean to baseline mean
+baseline,fixed_state_full_backward_cuda_event_ms,3,22.226170207,0.249092979,ms,between independent trained checkpoints; each mean pools 5 fixed views × 50 samples
+baseline,backward_rasterization_kernel_time_ms,3,16.524333333,0.277494673,ms,between independent trained checkpoints; each mean averages 5 per-view PyTorch Profiler captures
+sw_b,fixed_state_full_backward_cuda_event_ms,3,10.369876008,0.051720170,ms,between independent trained checkpoints; each mean pools 5 fixed views × 50 samples
+sw_b,backward_rasterization_kernel_time_ms,3,4.782400000,0.014459599,ms,between independent trained checkpoints; each mean averages 5 per-view PyTorch Profiler captures
+sw_s,fixed_state_full_backward_cuda_event_ms,3,19.001101395,0.072352917,ms,between independent trained checkpoints; each mean pools 5 fixed views × 50 samples
+sw_s,backward_rasterization_kernel_time_ms,3,13.345266667,0.069954366,ms,between independent trained checkpoints; each mean averages 5 per-view PyTorch Profiler captures
+baseline,fixed_state_full_backward_speedup_vs_baseline,3,1.000000000,NA,×,ratio of method mean to baseline mean
+baseline,backward_rasterization_kernel_speedup_vs_baseline,3,1.000000000,NA,×,ratio of method mean to baseline mean
+sw_b,fixed_state_full_backward_speedup_vs_baseline,3,2.143340016,NA,×,ratio of method mean to baseline mean
+sw_b,backward_rasterization_kernel_speedup_vs_baseline,3,3.455238653,NA,×,ratio of method mean to baseline mean
+sw_s,fixed_state_full_backward_speedup_vs_baseline,3,1.169730625,NA,×,ratio of method mean to baseline mean
+sw_s,backward_rasterization_kernel_speedup_vs_baseline,3,1.238216796,NA,×,ratio of method mean to baseline mean

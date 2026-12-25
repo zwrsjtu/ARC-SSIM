@@ -1,0 +1,4 @@
+scene,method,gpu,threshold,iterations,run_id,resolution,training_time_s,training_loop_wall_s,iteration_time_ms,backward_kernel_time_ms,backward_kernel_time_sd_ms,backward_kernel_samples,peak_vram_mb,gaussian_count,speedup,backward_speedup,gpu_utilization_pct,mean_iter_cuda_event_ms,training_compute_time_s,final_training_loss
+playroom,baseline,NVIDIA GeForce RTX 3080 Ti,8,7000,r1,1264x832,280.687239,244.000000,40.098177,16.539600,1.552620,10,3509.000000,1578542,1.000000,1.000000,77.779359,28.740091,201.180639,0.025754
+playroom,sw_b,NVIDIA GeForce RTX 3080 Ti,8,7000,r1,1264x832,196.928350,161.000000,28.132621,4.816200,1.144287,10,4139.000000,1578311,1.425327,3.434160,72.822335,16.894179,118.259253,0.026040
+playroom,sw_s,NVIDIA GeForce RTX 3080 Ti,8,7000,r1,1264x832,250.022892,213.000000,35.717556,12.641500,1.275534,10,3515.000000,1578695,1.122646,1.308357,75.732000,24.410049,170.870345,0.025557

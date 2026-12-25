@@ -1,0 +1,24 @@
+name: arc_repro
+channels:
+  - https://conda.anaconda.org/pytorch
+  - https://conda.anaconda.org/nvidia
+  - https://conda.anaconda.org/conda-forge
+  - https://repo.anaconda.com/pkgs/main
+dependencies:
+  - python=3.11.6
+  - pip=22.3.1
+  - pytorch=2.1.1
+  - torchvision=0.16.1
+  - torchaudio=2.1.1
+  - pytorch-cuda=12.1
+  - mkl=2023.1.0
+  - numpy=1.26.4
+  - cuda-toolkit=12.1
+  - cuda-version=12.1
+  - cuda-compiler=12.1
+  - cuda-nvcc=12.1
+  - plyfile=0.8.1
+  - tqdm
+  - tensorboard
+  - ninja
+  - matplotlib

@@ -1,8 +1,45 @@
+# Experiment outputs and datasets
+output/
+datasets/
+data/
+*.ply
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+
+# Build products and caches
+build/
+dist/
+*.egg-info/
+*.so
+*.o
+*.a
+*.cubin
+*.fatbin
 *.pyc
-.vscode
-output
-build
-diff_rasterization/diff_rast.egg-info
-diff_rasterization/dist
-tensorboard_3d
-screenshots
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.vscode/
+
+# Large profiler and telemetry artifacts
+*.nsys-rep
+*.qdrep
+*.ncu-rep
+*.sqlite
+*.trace
+*.trace.json
+reproduction/**/profiler_traces/
+reproduction/**/logs/
+
+# Local credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa
+id_ed25519
+credentials*
+secrets*

@@ -1,0 +1,6 @@
+scene,view_index,view_name,kernel_name,profiler_self_cuda_us
+playroom,0,DSC05572,"void renderCUDABW_butterfly<3u>(uint2 const*, unsigned int const*, int, int, float const*, float2 const*, float4 const*, float const*, float const*, unsigned int const*, float const*, float3*, float4*, float*, float*, unsigned int)",6159.0
+playroom,7,DSC05628,"void renderCUDABW_butterfly<3u>(uint2 const*, unsigned int const*, int, int, float const*, float2 const*, float4 const*, float const*, float const*, unsigned int const*, float const*, float3*, float4*, float*, float*, unsigned int)",5222.0
+playroom,14,DSC05686,"void renderCUDABW_butterfly<3u>(uint2 const*, unsigned int const*, int, int, float const*, float2 const*, float4 const*, float const*, float const*, unsigned int const*, float const*, float3*, float4*, float*, float*, unsigned int)",5485.0
+playroom,21,DSC05747,"void renderCUDABW_butterfly<3u>(uint2 const*, unsigned int const*, int, int, float const*, float2 const*, float4 const*, float const*, float const*, unsigned int const*, float const*, float3*, float4*, float*, float*, unsigned int)",5229.0
+playroom,28,DSC05805,"void renderCUDABW_butterfly<3u>(uint2 const*, unsigned int const*, int, int, float const*, float2 const*, float4 const*, float const*, float const*, unsigned int const*, float const*, float3*, float4*, float*, float*, unsigned int)",6035.0

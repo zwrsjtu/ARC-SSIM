@@ -7,3 +7,6 @@
 [submodule "SIBR_viewers"]
 	path = SIBR_viewers
 	url = https://gitlab.inria.fr/sibr/sibr_core.git
+[submodule "third_party/fused-ssim"]
+	path = third_party/fused-ssim
+	url = https://github.com/rahul-goel/fused-ssim.git

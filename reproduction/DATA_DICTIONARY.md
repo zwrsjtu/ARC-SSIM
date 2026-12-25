@@ -1,0 +1,489 @@
+# CSV Data Dictionary
+
+此索引由资料包内CSV实际header生成；原始阶段CSV保留原列名和值。
+
+## 通用约定
+
+- 字段后缀优先给出单位：_s秒、_ms毫秒、_mb MiB、_pct百分比、speedup无量纲倍数。
+- 字符串NA表示未测量/不适用，不是0。
+- *_between_runs或*_sample_sd_between_runs表示独立run/进程均值间sample SD；*_within_run表示同一run内样本SD；*_test_view_sd为单模型视角间SD；*_view_sd为视角均值离散度。
+- profiler原始列含_us时单位是微秒；canonical Stage3 bottleneck表将us除以1000转成ms，原始列在raw来源副本中。
+- source_file、source_event、original_file_path为溯源字段；绝对路径是实验服务器记录，不可移植。
+- Stage2 threshold pooled sample SD、process mean SD、view SD互不相同。
+- Stage3 microbenchmark summary的SD为进程均值间sample SD；P95是每进程P95再跨进程求均值。
+
+## data/amdahl/arc_amdahl.csv
+
+列：method、profile_iterations、profile_iteration_event_sum_ms、profile_backward_event_sum_ms、profile_iteration_event_mean_ms、profile_backward_event_mean_ms、backward_fraction_of_iteration_event_time、baseline_backward_fraction_used_for_prediction、backward_fraction_of_profile_end_to_end_wall、baseline_backward_fraction_e2e_used_for_prediction、full_backward_profile_speedup_vs_baseline、profile_iteration_event_speedup_vs_baseline、amdahl_predicted_iteration_event_speedup、profile_prediction_relative_error_pct、profile_end_to_end_wall_speedup_vs_baseline、amdahl_predicted_end_to_end_speedup、formal_repeated_training_loop_speedup、formal_repeated_cuda_event_interval_speedup、formal_repeated_e2e_speedup、fixed_state_raster_kernel_speedup、illustrative_effective_e2e_fraction_backsolved、notes。
+
+## data/amdahl/stage3_amdahl.csv
+
+列：scope、fixed_interval_ms、f_arc、f_ssim、s_arc_local、s_ssim_local、amdahl_predicted_speedup、measured_cuda_event_iteration_speedup、measured_training_loop_speedup、measured_e2e_speedup、assumptions。
+
+## data/arc/arc_playroom_runs.csv
+
+列：scene、method、mode、threshold、run_id、seed、iterations、resolution、data_device、training_time_s、training_loop_time_s、iteration_time_cuda_event_ms_mean、iteration_time_cuda_event_ms_sd_within_run、iterations_per_second_loop、iterations_per_second_e2e、peak_gpu_memory_mb、gpu_utilization_mean_pct、gpu_temperature_mean_c、gpu_power_mean_w、gpu_clock_mean_mhz、gpu_temperature_before_c、gpu_power_before_w、gpu_clock_before_mhz、gpu_memory_before_mb、gpu_processes_before、gaussian_count、final_training_loss、test_views、PSNR、SSIM、LPIPS、PSNR_test_view_sd、SSIM_test_view_sd、LPIPS_test_view_sd、train_log、command_record、gpu_samples、gpu_snapshot_before、gpu_snapshot_after、fixed_state_full_backward_cuda_event_mean_ms、fixed_state_backward_rasterization_kernel_mean_ms、fixed_state_backward_kernel_sd_across_views_ms、stage1_last10_target_kernel_ms、stage1_last10_target_kernel_sd_ms、fixed_checkpoint_full_backward_ms、fixed_checkpoint_target_kernel_ms、source_file。
+
+每行Stage2 Playroom独立训练；r1经核验纳入Stage1。末10次Stage1 kernel profiler与Stage2三checkpoint fixed-state profile分列。
+
+## data/arc/arc_playroom_summary.csv
+
+列：method、metric、n_runs、mean、sample_sd_between_runs、unit、scope、source_file。
+
+## data/arc/arc_threshold_summary.csv
+
+列：scene、method、threshold、processes、backward_samples、full_backward_mean_ms、full_backward_median_ms、full_backward_sample_sd_ms、full_backward_p95_ms、process_mean_sd_between_reps_ms、view_mean_sd_across_5_views_ms、within_process_view_sample_sd_ms_mean、per_view_process_sd_mean_ms、full_backward_sample_sd_scope、baseline_full_backward_mean_ms、full_backward_speedup_mean_of_paired_reps、full_backward_speedup_sd_between_reps、kernel_profile_samples、backward_kernel_mean_ms、backward_kernel_median_ms、backward_kernel_sample_sd_ms、backward_kernel_p95_ms、kernel_process_mean_sd_between_reps_ms、baseline_backward_kernel_mean_ms、backward_kernel_speedup_mean_of_paired_reps、backward_kernel_speedup_sd_between_reps、measurement_scope、source_file。
+
+## data/arc/arc_threshold_sweep.csv
+
+列：scene、method、threshold、processes、backward_samples、full_backward_mean_ms、full_backward_median_ms、full_backward_sample_sd_ms、full_backward_p95_ms、process_mean_sd_between_reps_ms、view_mean_sd_across_5_views_ms、within_process_view_sample_sd_ms_mean、per_view_process_sd_mean_ms、full_backward_sample_sd_scope、baseline_full_backward_mean_ms、full_backward_speedup_mean_of_paired_reps、full_backward_speedup_sd_between_reps、kernel_profile_samples、backward_kernel_mean_ms、backward_kernel_median_ms、backward_kernel_sample_sd_ms、backward_kernel_p95_ms、kernel_process_mean_sd_between_reps_ms、baseline_backward_kernel_mean_ms、backward_kernel_speedup_mean_of_paired_reps、backward_kernel_speedup_sd_between_reps、measurement_scope、source_file。
+
+## data/arc/raw/stage1_results/benchmark.csv
+
+列：scene、method、gpu、threshold、iterations、run_id、resolution、training_time_s、training_loop_wall_s、iteration_time_ms、backward_kernel_time_ms、backward_kernel_time_sd_ms、backward_kernel_samples、peak_vram_mb、gaussian_count、speedup、backward_speedup、gpu_utilization_pct、mean_iter_cuda_event_ms、training_compute_time_s、final_training_loss。
+
+## data/arc/raw/stage1_results/profile_backward_baseline.csv
+
+列：backward_sample、kernel_name、kernel_time_us、cpu_time_us。
+
+## data/arc/raw/stage1_results/profile_backward_baseline_7000.csv
+
+列：backward_sample、kernel_name、kernel_time_us、cpu_time_us。
+
+## data/arc/raw/stage1_results/profile_backward_sw_b.csv
+
+列：backward_sample、kernel_name、kernel_time_us、cpu_time_us。
+
+## data/arc/raw/stage1_results/profile_backward_sw_b_7000.csv
+
+列：backward_sample、kernel_name、kernel_time_us、cpu_time_us。
+
+## data/arc/raw/stage1_results/profile_backward_sw_s.csv
+
+列：backward_sample、kernel_name、kernel_time_us、cpu_time_us。
+
+## data/arc/raw/stage1_results/profile_backward_sw_s_7000.csv
+
+列：backward_sample、kernel_name、kernel_time_us、cpu_time_us。
+
+## data/arc/raw/stage1_results/quality_metrics.csv
+
+列：scene、method、run_id、test_views、gaussian_count、PSNR、SSIM、LPIPS。
+
+## data/arc/raw/stage2_results/amdahl_analysis.csv
+
+列：method、profile_iterations、profile_iteration_event_sum_ms、profile_backward_event_sum_ms、profile_iteration_event_mean_ms、profile_backward_event_mean_ms、backward_fraction_of_iteration_event_time、baseline_backward_fraction_used_for_prediction、backward_fraction_of_profile_end_to_end_wall、baseline_backward_fraction_e2e_used_for_prediction、full_backward_profile_speedup_vs_baseline、profile_iteration_event_speedup_vs_baseline、amdahl_predicted_iteration_event_speedup、profile_prediction_relative_error_pct、profile_end_to_end_wall_speedup_vs_baseline、amdahl_predicted_end_to_end_speedup、formal_repeated_training_loop_speedup、formal_repeated_cuda_event_interval_speedup、formal_repeated_e2e_speedup、fixed_state_raster_kernel_speedup、illustrative_effective_e2e_fraction_backsolved、notes。
+
+## data/arc/raw/stage2_results/cross_scene_benchmark.csv
+
+列：scene、method、mode、gpu、threshold、iterations、resolution、data_device、seed、training_time_s、training_loop_time_s、backward_kernel_time_ms、backward_kernel_scope、full_backward_cuda_event_ms、peak_gpu_memory_mb、gpu_utilization_mean_pct、gaussian_count、final_training_loss、e2e_speedup_vs_baseline、backward_speedup_vs_baseline、train_log、command_record、gpu_samples。
+
+## data/arc/raw/stage2_results/cross_scene_fixed_workload.csv
+
+列：scene、method、threshold、replicates、views_per_rep、kernel_samples、backward_kernel_mean_ms、backward_kernel_median_ms、backward_kernel_sample_sd_ms、backward_kernel_p95_ms、kernel_process_mean_sd_ms、kernel_speedup_vs_baseline、full_backward_samples、full_backward_mean_ms、full_backward_median_ms、full_backward_sample_sd_ms、full_backward_p95_ms、full_backward_process_mean_sd_ms、full_backward_speedup_vs_baseline、common_model_gaussian_count。
+
+## data/arc/raw/stage2_results/cross_scene_quality.csv
+
+列：scene、method、PSNR、PSNR_test_view_sd、SSIM、SSIM_test_view_sd、LPIPS、LPIPS_test_view_sd、gaussian_count、test_views、results_json。
+
+## data/arc/raw/stage2_results/drjohnson_threshold_views.csv
+
+列：scene、view_index、view_name、camera_uid、image_width、image_height。
+
+## data/arc/raw/stage2_results/gradient_validation.csv
+
+列：scene、method、mode、threshold、rep、gaussian_count、model_ply_sha256、view_index、view_name、finite、gradient_max_abs、maximum_absolute_error、mean_absolute_error、relative_l2_error、loss_value。
+
+## data/arc/raw/stage2_results/gradient_validation_summary.csv
+
+列：scene、method、threshold、gradient_checks、all_gradients_finite、maximum_absolute_error_max、mean_absolute_error_mean、relative_l2_mean_across_views、relative_l2_sd_across_views、relative_l2_sd_between_reps_mean_per_view、reference。
+
+## data/arc/raw/stage2_results/playroom_threshold_views.csv
+
+列：scene、view_index、view_name、camera_uid、image_width、image_height。
+
+## data/arc/raw/stage2_results/repeated_kernel_latency_raw.csv
+
+列：scene、method、mode、threshold、rep、gaussian_count、model_ply_sha256、view_index、view_name、sample、backward_cuda_ms、loss_value。
+
+## data/arc/raw/stage2_results/repeated_kernel_profiler_raw.csv
+
+列：scene、method、mode、threshold、rep、gaussian_count、model_ply_sha256、view_index、view_name、kernel_name、kernel_time_us。
+
+## data/arc/raw/stage2_results/repeated_kernel_profiles.csv
+
+列：scene、run_id、method、fixed_test_views、backward_samples、full_backward_cuda_event_mean_ms、full_backward_cuda_event_median_ms、full_backward_cuda_event_sd_within_run_ms、backward_rasterization_kernel_mean_ms、backward_kernel_sd_across_views_ms、loss_mean、model_ply_sha256、scope。
+
+## data/arc/raw/stage2_results/repeated_kernel_summary.csv
+
+列：method、metric、n_runs、mean、sample_sd_between_runs、unit、scope。
+
+## data/arc/raw/stage2_results/repeated_runs.csv
+
+列：scene、method、mode、threshold、run_id、seed、iterations、resolution、data_device、training_time_s、training_loop_time_s、iteration_time_cuda_event_ms_mean、iteration_time_cuda_event_ms_sd_within_run、iterations_per_second_loop、iterations_per_second_e2e、peak_gpu_memory_mb、gpu_utilization_mean_pct、gpu_temperature_mean_c、gpu_power_mean_w、gpu_clock_mean_mhz、gpu_temperature_before_c、gpu_power_before_w、gpu_clock_before_mhz、gpu_memory_before_mb、gpu_processes_before、gaussian_count、final_training_loss、test_views、PSNR、SSIM、LPIPS、PSNR_test_view_sd、SSIM_test_view_sd、LPIPS_test_view_sd、train_log、command_record、gpu_samples、gpu_snapshot_before、gpu_snapshot_after、fixed_state_full_backward_cuda_event_mean_ms、fixed_state_backward_rasterization_kernel_mean_ms、fixed_state_backward_kernel_sd_across_views_ms。
+
+## data/arc/raw/stage2_results/repeated_runs_summary.csv
+
+列：method、metric、n_runs、mean、sample_sd_between_runs、unit、scope。
+
+## data/arc/raw/stage2_results/threshold_ablation.csv
+
+列：scene、method、threshold、processes、backward_samples、full_backward_mean_ms、full_backward_median_ms、full_backward_sample_sd_ms、full_backward_p95_ms、process_mean_sd_between_reps_ms、view_mean_sd_across_5_views_ms、within_process_view_sample_sd_ms_mean、per_view_process_sd_mean_ms、full_backward_sample_sd_scope、baseline_full_backward_mean_ms、full_backward_speedup_mean_of_paired_reps、full_backward_speedup_sd_between_reps、kernel_profile_samples、backward_kernel_mean_ms、backward_kernel_median_ms、backward_kernel_sample_sd_ms、backward_kernel_p95_ms、kernel_process_mean_sd_between_reps_ms、baseline_backward_kernel_mean_ms、backward_kernel_speedup_mean_of_paired_reps、backward_kernel_speedup_sd_between_reps。
+
+## data/arc/raw/stage2_results/threshold_kernel_raw.csv
+
+列：scene、method、mode、threshold、rep、gaussian_count、model_ply_sha256、view_index、view_name、kernel_name、kernel_time_us。
+
+## data/arc/raw/stage2_results/threshold_latency_by_view.csv
+
+列：scene、method、threshold、view_index、view_name、samples、mean_ms、median_ms、sample_sd_ms、p95_ms、within_process_sample_sd_mean_ms、process_mean_sd_between_reps_ms。
+
+## data/arc/raw/stage2_results/threshold_latency_raw.csv
+
+列：scene、method、mode、threshold、rep、gaussian_count、model_ply_sha256、view_index、view_name、sample、backward_cuda_ms、loss_value。
+
+## data/arc/raw/stage2_results/training_stage_profile.csv
+
+列：scene、stage、iteration_start、iteration_end、method、samples、mean_gaussian_count、initial_gaussian_count、final_gaussian_count、backward_cuda_event_mean_ms、backward_cuda_event_median_ms、backward_cuda_event_sample_sd_ms、speedup_vs_baseline_same_stage。
+
+## data/correctness/arc_correctness.csv
+
+列：scene、method、mode、threshold、rep、gaussian_count、model_ply_sha256、view_index、view_name、finite、gradient_max_abs、maximum_absolute_error、mean_absolute_error、relative_l2_error、loss_value。
+
+## data/correctness/arc_correctness_summary.csv
+
+列：scene、method、threshold、gradient_checks、all_gradients_finite、maximum_absolute_error_max、mean_absolute_error_mean、relative_l2_mean_across_views、relative_l2_sd_across_views、relative_l2_sd_between_reps_mean_per_view、reference。
+
+## data/correctness/ssim_finite_difference_refined.csv
+
+列：pixel_channel、pixel_y、pixel_x、location、epsilon、torch_analytic、torch_finite_difference、torch_absolute_error、fused_analytic、fused_finite_difference、fused_absolute_error。
+
+## data/correctness/ssim_forward_correctness.csv
+
+列：case、height、width、input_range_min、input_range_max、original_ssim、fused_ssim、absolute_error、relative_error、all_finite、padding、lambda_dssim。
+
+## data/correctness/ssim_gradient_correctness.csv
+
+列：case、height、width、ssim_gradient_max_abs_error、ssim_gradient_mean_abs_error、ssim_gradient_relative_l2_error、ssim_gradient_cosine_similarity、loss_gradient_max_abs_error、loss_gradient_mean_abs_error、loss_gradient_relative_l2_error、loss_gradient_cosine_similarity、all_gradients_finite。
+
+## data/correctness/ssim_numerical_audit.csv
+
+列：case、torch_ssim、fused_ssim、torch_gradient_l2_norm、fused_gradient_l2_norm、gradient_max_abs_error、gradient_mean_abs_error、interpretation。
+
+## data/cross_scene/arc_cross_scene.csv
+
+列：scene、method、runs、iterations、resolution、e2e_mean_s、e2e_sample_sd_s、training_loop_mean_s、training_loop_sd_s、kernel_fixed_checkpoint_mean_ms、kernel_fixed_checkpoint_sd_between_runs_ms、kernel_scope、full_backward_fixed_mean_ms、e2e_speedup、kernel_speedup、peak_vram_mean_mb、gaussian_count_mean、loss_mean、psnr_mean、ssim_mean、lpips_mean、quality_views、source_files。
+
+## data/cross_scene/stage3_drjohnson.csv
+
+列：scene、method、arc_mode、ssim_backend、runs、e2e_training_time_mean_s、e2e_training_time_sample_sd_s、training_loop_time_mean_s、cuda_event_iteration_mean_ms、backward_rasterizer_kernel_fixed_mean_ms、backward_rasterizer_kernel_view_sd_ms、e2e_speedup_vs_scene_baseline、backward_kernel_speedup_vs_scene_baseline、sampled_peak_vram_mb_mean、final_gaussian_count_mean、psnr_mean、ssim_mean、lpips_mean、quality_test_views、measurement_scope。
+
+## data/evaluation_json_manifest.csv
+
+列：source_file、packaged_file、bytes、sha256。
+
+## data/factorial/raw/stage3_results/amdahl_analysis.csv
+
+列：scope、fixed_interval_ms、f_arc、f_ssim、s_arc_local、s_ssim_local、amdahl_predicted_speedup、measured_cuda_event_iteration_speedup、measured_training_loop_speedup、measured_e2e_speedup、assumptions。
+
+## data/factorial/raw/stage3_results/amdahl_analysis_v2.csv
+
+列：scope、fixed_interval_ms、f_arc、f_ssim、s_arc_local、s_ssim_local、amdahl_predicted_speedup、measured_cuda_event_iteration_speedup、measured_training_loop_speedup、measured_e2e_speedup、assumptions。
+
+## data/factorial/raw/stage3_results/cross_scene_results.csv
+
+列：scene、method、arc_mode、ssim_backend、runs、e2e_training_time_mean_s、e2e_training_time_sample_sd_s、training_loop_time_mean_s、cuda_event_iteration_mean_ms、backward_rasterizer_kernel_fixed_mean_ms、backward_rasterizer_kernel_view_sd_ms、e2e_speedup_vs_scene_baseline、backward_kernel_speedup_vs_scene_baseline、sampled_peak_vram_mb_mean、final_gaussian_count_mean、psnr_mean、ssim_mean、lpips_mean、quality_test_views、measurement_scope。
+
+## data/factorial/raw/stage3_results/drjohnson_kernel_baseline_eval_retry.csv
+
+列：scene、method、view_index、view_name、metric、samples、mean_ms、sample_sd_within_process_ms。
+
+## data/factorial/raw/stage3_results/drjohnson_kernel_baseline_eval_retry_profiler.csv
+
+列：scene、view_index、view_name、kernel_name、profiler_self_cuda_us。
+
+## data/factorial/raw/stage3_results/drjohnson_kernel_baseline_eval_retry_raw.csv
+
+列：scene、view_index、view_name、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/drjohnson_kernel_sw_b_eval_retry.csv
+
+列：scene、method、view_index、view_name、metric、samples、mean_ms、sample_sd_within_process_ms。
+
+## data/factorial/raw/stage3_results/drjohnson_kernel_sw_b_eval_retry_profiler.csv
+
+列：scene、view_index、view_name、kernel_name、profiler_self_cuda_us。
+
+## data/factorial/raw/stage3_results/drjohnson_kernel_sw_b_eval_retry_raw.csv
+
+列：scene、view_index、view_name、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/factorial_ablation.csv
+
+列：group、method、arc_mode、ssim_backend、run_id、scene、gpu、threshold、iterations、resolution、quality_views、training_time_s、training_loop_time_s、cuda_event_iteration_mean_ms、cuda_event_iteration_sd_within_run_ms、e2e_iterations_per_s、loop_iterations_per_s、ssim_forward_fixed_ms、ssim_backward_fixed_ms、ssim_total_fixed_ms、ssim_process_sd_fixed_ms、backward_rasterizer_kernel_fixed_ms、backward_rasterizer_kernel_view_sd_ms、peak_vram_sampled_mb、gpu_utilization_mean_pct、gpu_utilization_peak_pct、gpu_temperature_peak_c、final_gaussian_count、final_training_loss、psnr、ssim、lpips、model_path、gpu_samples_path。
+
+## data/factorial/raw/stage3_results/factorial_fixed_A.csv
+
+列：scene、method、view_index、view_name、metric、samples、mean_ms、sample_sd_within_process_ms。
+
+## data/factorial/raw/stage3_results/factorial_fixed_A_profiler.csv
+
+列：scene、view_index、view_name、kernel_name、profiler_self_cuda_us。
+
+## data/factorial/raw/stage3_results/factorial_fixed_A_raw.csv
+
+列：scene、view_index、view_name、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/factorial_fixed_B.csv
+
+列：scene、method、view_index、view_name、metric、samples、mean_ms、sample_sd_within_process_ms。
+
+## data/factorial/raw/stage3_results/factorial_fixed_B_profiler.csv
+
+列：scene、view_index、view_name、kernel_name、profiler_self_cuda_us。
+
+## data/factorial/raw/stage3_results/factorial_fixed_B_raw.csv
+
+列：scene、view_index、view_name、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/factorial_fixed_C.csv
+
+列：scene、method、view_index、view_name、metric、samples、mean_ms、sample_sd_within_process_ms。
+
+## data/factorial/raw/stage3_results/factorial_fixed_C_profiler.csv
+
+列：scene、view_index、view_name、kernel_name、profiler_self_cuda_us。
+
+## data/factorial/raw/stage3_results/factorial_fixed_C_raw.csv
+
+列：scene、view_index、view_name、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/factorial_fixed_D.csv
+
+列：scene、method、view_index、view_name、metric、samples、mean_ms、sample_sd_within_process_ms。
+
+## data/factorial/raw/stage3_results/factorial_fixed_D_profiler.csv
+
+列：scene、view_index、view_name、kernel_name、profiler_self_cuda_us。
+
+## data/factorial/raw/stage3_results/factorial_fixed_D_raw.csv
+
+列：scene、view_index、view_name、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/factorial_fixed_summary.csv
+
+列：group、condition、metric、n_views、mean_ms、sd_across_view_means_ms。
+
+## data/factorial/raw/stage3_results/factorial_summary.csv
+
+列：group、method、arc_mode、ssim_backend、runs、training_time_s_mean、training_time_s_sample_sd、training_loop_time_s_mean、training_loop_time_s_sample_sd、cuda_event_iteration_mean_ms_mean、cuda_event_iteration_mean_ms_sample_sd、e2e_iterations_per_s_mean、e2e_iterations_per_s_sample_sd、loop_iterations_per_s_mean、loop_iterations_per_s_sample_sd、peak_vram_sampled_mb_mean、peak_vram_sampled_mb_sample_sd、gpu_utilization_mean_pct_mean、gpu_utilization_mean_pct_sample_sd、gpu_utilization_peak_pct_mean、gpu_utilization_peak_pct_sample_sd、gpu_temperature_peak_c_mean、gpu_temperature_peak_c_sample_sd、final_gaussian_count_mean、final_gaussian_count_sample_sd、final_training_loss_mean、final_training_loss_sample_sd、psnr_mean、psnr_sample_sd、ssim_mean、ssim_sample_sd、lpips_mean、lpips_sample_sd。
+
+## data/factorial/raw/stage3_results/interaction_analysis.csv
+
+列：scope、T_A_s、T_B_s、T_C_s、T_D_s、T_D_expected_s、interaction_s、interaction_independent_se_s、block_interaction_sample_sd_s、arc_speedup_vs_A、fused_speedup_vs_A、combined_speedup_vs_A、incremental_speedup_D_vs_B、additional_time_reduction_vs_B。
+
+## data/factorial/raw/stage3_results/ssim_bottleneck.csv
+
+列：scene、method、view_index、view_name、metric、samples、mean_ms、sample_sd_within_process_ms。
+
+## data/factorial/raw/stage3_results/ssim_bottleneck_audited.csv
+
+列：scene、method、view_index、view_name、metric、samples、mean_ms、sample_sd_within_process_ms。
+
+## data/factorial/raw/stage3_results/ssim_bottleneck_audited_profiler.csv
+
+列：scene、view_index、view_name、kernel_name、profiler_self_cuda_us。
+
+## data/factorial/raw/stage3_results/ssim_bottleneck_audited_raw.csv
+
+列：scene、view_index、view_name、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/ssim_bottleneck_baseline_fixed.csv
+
+列：scene、method、view_index、view_name、metric、samples、mean_ms、sample_sd_within_process_ms。
+
+## data/factorial/raw/stage3_results/ssim_bottleneck_baseline_fixed_profiler.csv
+
+列：scene、view_index、view_name、kernel_name、profiler_self_cuda_us。
+
+## data/factorial/raw/stage3_results/ssim_bottleneck_baseline_fixed_raw.csv
+
+列：scene、view_index、view_name、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/ssim_bottleneck_profiler.csv
+
+列：scene、view_index、view_name、kernel_name、profiler_self_cuda_us。
+
+## data/factorial/raw/stage3_results/ssim_bottleneck_raw.csv
+
+列：scene、view_index、view_name、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/ssim_correctness.csv
+
+列：case、height、width、input_range_min、input_range_max、original_ssim、fused_ssim、absolute_error、relative_error、all_finite、padding、lambda_dssim。
+
+## data/factorial/raw/stage3_results/ssim_finite_difference.csv
+
+列：case、pixel_channel、pixel_y、pixel_x、epsilon、location、torch_analytic、torch_finite_difference、torch_abs_error、torch_relative_error、fused_analytic、fused_finite_difference、fused_abs_error、fused_relative_error。
+
+## data/factorial/raw/stage3_results/ssim_finite_difference_refined.csv
+
+列：pixel_channel、pixel_y、pixel_x、location、epsilon、torch_analytic、torch_finite_difference、torch_absolute_error、fused_analytic、fused_finite_difference、fused_absolute_error。
+
+## data/factorial/raw/stage3_results/ssim_gradient_validation.csv
+
+列：case、height、width、ssim_gradient_max_abs_error、ssim_gradient_mean_abs_error、ssim_gradient_relative_l2_error、ssim_gradient_cosine_similarity、loss_gradient_max_abs_error、loss_gradient_mean_abs_error、loss_gradient_relative_l2_error、loss_gradient_cosine_similarity、all_gradients_finite。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark.csv
+
+列：resolution、metric、process_repetitions、samples_per_process、torch_mean_ms、torch_between_process_sd_ms、torch_median_mean_ms、torch_p95_mean_ms、fused_mean_ms、fused_between_process_sd_ms、fused_median_mean_ms、fused_p95_mean_ms、forward_or_backward_speedup、torch_peak_allocated_mb_mean、fused_peak_allocated_mb_mean。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_corrected_rep1.csv
+
+列：rep、resolution、width、height、backend、metric、warmup、samples、mean_ms、median_ms、sample_sd_ms、p95_ms、peak_allocated_mb。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_corrected_rep1_profiler.csv
+
+列：rep、resolution、backend、scope、cuda_device_event_count、event_name、event_count、self_device_time_us。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_corrected_rep1_samples.csv
+
+列：rep、resolution、backend、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_corrected_rep2.csv
+
+列：rep、resolution、width、height、backend、metric、warmup、samples、mean_ms、median_ms、sample_sd_ms、p95_ms、peak_allocated_mb。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_corrected_rep2_profiler.csv
+
+列：rep、resolution、backend、scope、cuda_device_event_count、event_name、event_count、self_device_time_us。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_corrected_rep2_samples.csv
+
+列：rep、resolution、backend、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_corrected_rep3.csv
+
+列：rep、resolution、width、height、backend、metric、warmup、samples、mean_ms、median_ms、sample_sd_ms、p95_ms、peak_allocated_mb。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_corrected_rep3_profiler.csv
+
+列：rep、resolution、backend、scope、cuda_device_event_count、event_name、event_count、self_device_time_us。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_corrected_rep3_samples.csv
+
+列：rep、resolution、backend、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_rep1.csv
+
+列：rep、resolution、width、height、backend、metric、warmup、samples、mean_ms、median_ms、sample_sd_ms、p95_ms、peak_allocated_mb。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_rep1_profiler.csv
+
+列：rep、resolution、backend、scope、cuda_device_event_count、event_name、event_count、self_device_time_us。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_rep1_samples.csv
+
+列：rep、resolution、backend、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_rep2.csv
+
+列：rep、resolution、width、height、backend、metric、warmup、samples、mean_ms、median_ms、sample_sd_ms、p95_ms、peak_allocated_mb。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_rep2_profiler.csv
+
+列：rep、resolution、backend、scope、cuda_device_event_count、event_name、event_count、self_device_time_us。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_rep2_samples.csv
+
+列：rep、resolution、backend、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_rep3.csv
+
+列：rep、resolution、width、height、backend、metric、warmup、samples、mean_ms、median_ms、sample_sd_ms、p95_ms、peak_allocated_mb。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_rep3_profiler.csv
+
+列：rep、resolution、backend、scope、cuda_device_event_count、event_name、event_count、self_device_time_us。
+
+## data/factorial/raw/stage3_results/ssim_microbenchmark_rep3_samples.csv
+
+列：rep、resolution、backend、metric、sample、latency_ms。
+
+## data/factorial/raw/stage3_results/ssim_numerical_audit.csv
+
+列：case、torch_ssim、fused_ssim、torch_gradient_l2_norm、fused_gradient_l2_norm、gradient_max_abs_error、gradient_mean_abs_error、interpretation。
+
+## data/factorial/stage3_factorial_runs.csv
+
+列：group、method、arc_mode、ssim_backend、run_id、scene、gpu、threshold、iterations、resolution、quality_views、training_time_s、training_loop_time_s、cuda_event_iteration_mean_ms、cuda_event_iteration_sd_within_run_ms、e2e_iterations_per_s、loop_iterations_per_s、ssim_forward_fixed_ms、ssim_backward_fixed_ms、ssim_total_fixed_ms、ssim_process_sd_fixed_ms、backward_rasterizer_kernel_fixed_ms、backward_rasterizer_kernel_view_sd_ms、peak_vram_sampled_mb、gpu_utilization_mean_pct、gpu_utilization_peak_pct、gpu_temperature_peak_c、final_gaussian_count、final_training_loss、psnr、ssim、lpips、model_path、gpu_samples_path、source_file。
+
+每行一个Stage3 2×2独立训练，四组×三runs；quality为本run测试集聚合值。
+
+## data/factorial/stage3_factorial_summary.csv
+
+列：group、method、arc_mode、ssim_backend、runs、training_time_s_mean、training_time_s_sample_sd、training_loop_time_s_mean、training_loop_time_s_sample_sd、cuda_event_iteration_mean_ms_mean、cuda_event_iteration_mean_ms_sample_sd、e2e_iterations_per_s_mean、e2e_iterations_per_s_sample_sd、loop_iterations_per_s_mean、loop_iterations_per_s_sample_sd、peak_vram_sampled_mb_mean、peak_vram_sampled_mb_sample_sd、gpu_utilization_mean_pct_mean、gpu_utilization_mean_pct_sample_sd、gpu_utilization_peak_pct_mean、gpu_utilization_peak_pct_sample_sd、gpu_temperature_peak_c_mean、gpu_temperature_peak_c_sample_sd、final_gaussian_count_mean、final_gaussian_count_sample_sd、final_training_loss_mean、final_training_loss_sample_sd、psnr_mean、psnr_sample_sd、ssim_mean、ssim_sample_sd、lpips_mean、lpips_sample_sd。
+
+## data/factorial/stage3_fixed_workload_per_view.csv
+
+列：scene、method、view_index、view_name、metric、samples、mean_ms、sample_sd_within_process_ms、group、source_file。
+
+## data/factorial/stage3_fixed_workload_summary.csv
+
+列：group、condition、metric、n_views、mean_ms、sd_across_view_means_ms。
+
+## data/factorial/stage3_interaction_analysis.csv
+
+列：scope、T_A_s、T_B_s、T_C_s、T_D_s、T_D_expected_s、interaction_s、interaction_independent_se_s、block_interaction_sample_sd_s、arc_speedup_vs_A、fused_speedup_vs_A、combined_speedup_vs_A、incremental_speedup_D_vs_B、additional_time_reduction_vs_B。
+
+## data/fused_ssim/ssim_microbenchmark_raw.csv
+
+列：rep、resolution、backend、metric、sample、latency_ms、source_file。
+
+## data/fused_ssim/ssim_microbenchmark_summary.csv
+
+列：resolution、metric、process_repetitions、samples_per_process、torch_mean_ms、torch_between_process_sd_ms、torch_median_mean_ms、torch_p95_mean_ms、fused_mean_ms、fused_between_process_sd_ms、fused_median_mean_ms、fused_p95_mean_ms、forward_or_backward_speedup、torch_peak_allocated_mb_mean、fused_peak_allocated_mb_mean。
+
+## data/fused_ssim/ssim_profiler_summary.csv
+
+列：rep、resolution、backend、scope、cuda_device_event_count、event_name、event_count、self_device_time_us、source_file。
+
+## data/fused_ssim/stage3_bottleneck_per_view.csv
+
+列：scene、method、view_index、view_name、metric、samples、mean_ms、sample_sd_within_process_ms、source_file。
+
+每行一个固定视角/组件。50样本CUDA Event均值或独立profiler值；组件范围不一定可加成一个iteration。
+
+## data/fused_ssim/stage3_bottleneck_summary.csv
+
+列：metric、n_view_means、mean、unit、sample_sd_across_view_means、statistic_scope、source_file。
+
+## data/fused_ssim/withdrawn_or_audit/ssim_bottleneck.csv
+
+列：scene、method、view_index、view_name、metric、samples、mean_ms、sample_sd_within_process_ms。
+
+## data/fused_ssim/withdrawn_or_audit/ssim_bottleneck_raw.csv
+
+列：scene、view_index、view_name、metric、sample、latency_ms。
+
+## data/training_curves/evaluation_curves_raw.csv
+
+列：scene、group、method、ssim_backend、run_id、step、tag、value、unit、scope、source_event、camera_id。
+
+仅实际存在的最终step/测试视角结果，不是密集或插值evaluation曲线。
+
+## data/training_curves/training_curves_raw.csv
+
+列：scene、group、method、ssim_backend、run_id、step、tag、value、unit、scope、source_event。
+
+TensorBoard scalar和日志EMA长表。tag保留实际源名；iter_time单位ms；未记录指标不插值。
+
+## images/image_manifest.csv
+
+列：scene、camera_id、method、run_id、iteration、resolution、original_file_path、packaged_file_path、per_view_psnr、per_view_ssim、per_view_lpips、selection_rule。
+
+camera_id是render测试文件index；PNG原样复制。
+
+## 主要统计解释
+
+Stage1/2/3训练、component和profiler口径见reports目录三份报告。不能混合E2E wall、loop wall、CUDA Event、单kernel profiler、跨runSD、视角SD和单run iterationSD。

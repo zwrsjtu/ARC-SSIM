@@ -1,0 +1,6 @@
+scene,view_index,view_name,kernel_name,profiler_self_cuda_us
+drjohnson,0,IMG_6292,"void renderCUDABW_original<3u>(uint2 const*, unsigned int const*, int, int, float const*, float2 const*, float4 const*, float const*, float const*, unsigned int const*, float const*, float3*, float4*, float*, float*)",22366.0
+drjohnson,8,IMG_6366,"void renderCUDABW_original<3u>(uint2 const*, unsigned int const*, int, int, float const*, float2 const*, float4 const*, float const*, float const*, unsigned int const*, float const*, float3*, float4*, float*, float*)",29831.0
+drjohnson,16,IMG_6442,"void renderCUDABW_original<3u>(uint2 const*, unsigned int const*, int, int, float const*, float2 const*, float4 const*, float const*, float const*, unsigned int const*, float const*, float3*, float4*, float*, float*)",16322.0
+drjohnson,24,IMG_6516,"void renderCUDABW_original<3u>(uint2 const*, unsigned int const*, int, int, float const*, float2 const*, float4 const*, float const*, float const*, unsigned int const*, float const*, float3*, float4*, float*, float*)",20737.0
+drjohnson,32,IMG_6589,"void renderCUDABW_original<3u>(uint2 const*, unsigned int const*, int, int, float const*, float2 const*, float4 const*, float const*, float const*, unsigned int const*, float const*, float3*, float4*, float*, float*)",22281.0

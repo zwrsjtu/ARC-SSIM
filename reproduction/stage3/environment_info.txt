@@ -1,0 +1,19 @@
+# ARC-SW Stage 3 environment snapshot
+Captured at: 2026-12-21 UTC (server-side clock)
+Project branch: arc-fused-ssim
+Project commit before stage 3 changes: 1134887b6d0b25636a16a428efb16272fc9e8536
+GPU: NVIDIA GeForce RTX 3080 Ti; 12288 MiB; Compute Capability 8.6
+Driver: NVIDIA 580.76.05 (observed 2026-12-21); nvidia-smi compatibility CUDA: 13.0
+System nvcc: /usr/local/cuda/bin/nvcc 11.8.89 (not used for the stage 3 extension build)
+Conda env: /root/autodl-tmp/arc_repro
+Python: 3.11.6
+PyTorch: 2.1.1; torch.version.cuda=12.1
+Conda nvcc: /root/autodl-tmp/arc_repro/bin/nvcc (CUDA 12.1.105)
+GCC/G++: 9.4.0
+TORCH_CUDA_ARCH_LIST intended for extension: 8.6
+GPU at initial stage 3 inspection: 31 C, 0 MiB allocated, 0% utilization, no compute processes
+Data volume: /root/autodl-tmp, XFS, 50 GiB; about 8 GiB available at stage 3 start
+Dataset: existing Deep Blending Playroom at /root/autodl-tmp/datasets/tandt_db/db/playroom; no download performed
+Existing fixed model: output/playroom/sw_b/point_cloud/iteration_7000/point_cloud.ply
+End-of-stage GPU state: RTX 3080 Ti; no training or profiling process remained after final measurements.
+End-of-stage data-volume availability: approximately 1.1 GiB free on the 50 GiB volume (2026-12-21); no pre-existing or experiment files were deleted to reclaim space.

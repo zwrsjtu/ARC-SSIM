@@ -1,0 +1,5 @@
+ARC-SW main commit before Stage 3: 1134887b6d0b25636a16a428efb16272fc9e8536
+Stage 3 working branch: arc-fused-ssim
+Fused SSIM upstream repository: https://github.com/rahul-goel/fused-ssim
+Fused SSIM upstream commit: a7c48d6dd7ac6dc39a7958c7c4452e0b10418f38
+Fused SSIM source is vendored under reproduction/stage3/vendor/fused-ssim; no upstream source edits were made.

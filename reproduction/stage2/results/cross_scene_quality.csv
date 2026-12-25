@@ -1,0 +1,4 @@
+scene,method,PSNR,PSNR_test_view_sd,SSIM,SSIM_test_view_sd,LPIPS,LPIPS_test_view_sd,gaussian_count,test_views,results_json
+drjohnson,baseline,27.036252975,2.396348861,0.861143291,0.053741153,0.332293034,0.043228115,1882319,33,/root/autodl-tmp/gaussian-splatting-distwar/output/drjohnson/stage2/baseline/results.json
+drjohnson,sw_b,27.027872086,2.403572971,0.862041116,0.053612847,0.332216740,0.042805421,1883540,33,/root/autodl-tmp/gaussian-splatting-distwar/output/drjohnson/stage2/sw_b/results.json
+drjohnson,sw_s,27.029521942,2.409933703,0.861448705,0.053836275,0.332822055,0.042739514,1879109,33,/root/autodl-tmp/gaussian-splatting-distwar/output/drjohnson/stage2/sw_s/results.json

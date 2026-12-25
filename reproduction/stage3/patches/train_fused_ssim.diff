@@ -1,0 +1,118 @@
+diff --git a/train.py b/train.py
+index 5d819b3..8816c25 100644
+--- a/train.py
++++ b/train.py
+@@ -10,9 +10,15 @@
+ #
+ 
+ import os
++import csv
++import time
+ import torch
+ from random import randint
+-from utils.loss_utils import l1_loss, ssim
++from utils.loss_utils import l1_loss, ssim as torch_ssim
++try:
++    from fused_ssim import fused_ssim
++except ImportError:
++    fused_ssim = None
+ from gaussian_renderer import render, network_gui
+ import sys
+ from scene import Scene, GaussianModel
+@@ -28,7 +34,16 @@ try:
+ except ImportError:
+     TENSORBOARD_FOUND = False
+ 
+-def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoint_iterations, checkpoint, debug_from):
++def calculate_ssim(image, target, backend):
++    if backend == "torch":
++        return torch_ssim(image, target)
++    if fused_ssim is None:
++        raise RuntimeError("SSIM backend 'fused' selected, but fused_ssim could not be imported")
++    # CHW -> NCHW is a view. Inputs remain FP32 in [0, 1], and upstream Fused
++    # SSIM computes gradients for image only, as the original training needs.
++    return fused_ssim(image.unsqueeze(0), target.unsqueeze(0), padding="same")
++
++def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoint_iterations, checkpoint, debug_from, ssim_backend):
+     first_iter = 0
+     tb_writer = prepare_output_and_logger(dataset)
+     gaussians = GaussianModel(dataset.sh_degree)
+@@ -48,6 +63,8 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
+     ema_loss_for_log = 0.0
+     progress_bar = tqdm(range(first_iter, opt.iterations), desc="Training progress")
+     first_iter += 1
++    iteration_event_ms = []
++    training_loop_start = time.perf_counter()
+     for iteration in range(first_iter, opt.iterations + 1):        
+         if network_gui.conn == None:
+             network_gui.try_connect()
+@@ -89,7 +106,7 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
+         # Loss
+         gt_image = viewpoint_cam.original_image.cuda()
+         Ll1 = l1_loss(image, gt_image)
+-        loss = (1.0 - opt.lambda_dssim) * Ll1 + opt.lambda_dssim * (1.0 - ssim(image, gt_image))
++        loss = (1.0 - opt.lambda_dssim) * Ll1 + opt.lambda_dssim * (1.0 - calculate_ssim(image, gt_image, ssim_backend))
+         loss.backward()
+ 
+         iter_end.record()
+@@ -104,7 +121,11 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
+                 progress_bar.close()
+ 
+             # Log and save
+-            training_report(tb_writer, iteration, Ll1, loss, l1_loss, iter_start.elapsed_time(iter_end), testing_iterations, scene, render, (pipe, background))
++            # loss.item() above already synchronizes the stream. Read Event
++            # timing here to avoid adding a new per-iteration device sync.
++            event_elapsed_ms = iter_start.elapsed_time(iter_end)
++            iteration_event_ms.append((iteration, event_elapsed_ms))
++            training_report(tb_writer, iteration, Ll1, loss, l1_loss, event_elapsed_ms, testing_iterations, scene, render, (pipe, background))
+             if (iteration in saving_iterations):
+                 print("\n[ITER {}] Saving Gaussians".format(iteration))
+                 scene.save(iteration)
+@@ -131,6 +152,20 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
+                 print("\n[ITER {}] Saving Checkpoint".format(iteration))
+                 torch.save((gaussians.capture(), iteration), scene.model_path + "/chkpnt" + str(iteration) + ".pth")
+ 
++    loop_wall_s = time.perf_counter() - training_loop_start
++    timing_path = os.path.join(scene.model_path, "training_timing.csv")
++    with open(timing_path, "w", newline="") as timing_file:
++        timing_writer = csv.writer(timing_file)
++        timing_writer.writerow(["iteration", "cuda_event_render_loss_backward_ms"])
++        timing_writer.writerows(iteration_event_ms)
++    summary_path = os.path.join(scene.model_path, "training_loop_summary.csv")
++    mean_event_ms = sum(ms for _, ms in iteration_event_ms) / max(len(iteration_event_ms), 1)
++    with open(summary_path, "w", newline="") as summary_file:
++        summary_writer = csv.writer(summary_file)
++        summary_writer.writerow(["training_loop_wall_s", "iterations", "mean_cuda_event_iteration_ms"])
++        summary_writer.writerow([f"{loop_wall_s:.9f}", len(iteration_event_ms), f"{mean_event_ms:.9f}"])
++    print(f"Training loop wall time: {loop_wall_s:.3f} s; CUDA Event iteration mean: {mean_event_ms:.3f} ms")
++
+ def prepare_output_and_logger(args):    
+     if not args.model_path:
+         if os.getenv('OAR_JOB_ID'):
+@@ -205,10 +240,17 @@ if __name__ == "__main__":
+     parser.add_argument("--quiet", action="store_true")
+     parser.add_argument("--checkpoint_iterations", nargs="+", type=int, default=[])
+     parser.add_argument("--start_checkpoint", type=str, default = None)
++    parser.add_argument("--ssim_backend", choices=["torch", "fused"], default="torch")
+     args = parser.parse_args(sys.argv[1:])
+     args.save_iterations.append(args.iterations)
+     
+     print("Optimizing " + args.model_path)
++    print(f"ARC mode={os.environ.get('BW_IMPLEMENTATION', 'unset')}; "
++          f"Balance threshold={os.environ.get('BALANCE_THRESHOLD', 'unset')}; "
++          f"SSIM backend={args.ssim_backend}; "
++          f"GPU={torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'unavailable'}; "
++          f"PyTorch={torch.__version__}; CUDA runtime={torch.version.cuda}; "
++          f"device capability={torch.cuda.get_device_capability(0) if torch.cuda.is_available() else 'NA'}", flush=True)
+ 
+     # Initialize system state (RNG)
+     safe_state(args.quiet)
+@@ -216,7 +258,7 @@ if __name__ == "__main__":
+     # Start GUI server, configure and run training
+     network_gui.init(args.ip, args.port)
+     torch.autograd.set_detect_anomaly(args.detect_anomaly)
+-    training(lp.extract(args), op.extract(args), pp.extract(args), args.test_iterations, args.save_iterations, args.checkpoint_iterations, args.start_checkpoint, args.debug_from)
++    training(lp.extract(args), op.extract(args), pp.extract(args), args.test_iterations, args.save_iterations, args.checkpoint_iterations, args.start_checkpoint, args.debug_from, args.ssim_backend)
+ 
+     # All done
+     print("\nTraining complete.")

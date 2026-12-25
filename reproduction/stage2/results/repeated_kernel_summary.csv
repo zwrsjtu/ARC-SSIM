@@ -1,0 +1,13 @@
+method,metric,n_runs,mean,sample_sd_between_runs,unit,scope
+baseline,fixed_state_full_backward_cuda_event_ms,3,22.226170207,0.249092979,ms,between independent trained checkpoints; each mean pools 5 fixed views × 50 samples
+baseline,backward_rasterization_kernel_time_ms,3,16.524333333,0.277494673,ms,between independent trained checkpoints; each mean averages 5 per-view PyTorch Profiler captures
+sw_b,fixed_state_full_backward_cuda_event_ms,3,10.369876008,0.051720170,ms,between independent trained checkpoints; each mean pools 5 fixed views × 50 samples
+sw_b,backward_rasterization_kernel_time_ms,3,4.782400000,0.014459599,ms,between independent trained checkpoints; each mean averages 5 per-view PyTorch Profiler captures
+sw_s,fixed_state_full_backward_cuda_event_ms,3,19.001101395,0.072352917,ms,between independent trained checkpoints; each mean pools 5 fixed views × 50 samples
+sw_s,backward_rasterization_kernel_time_ms,3,13.345266667,0.069954366,ms,between independent trained checkpoints; each mean averages 5 per-view PyTorch Profiler captures
+baseline,fixed_state_full_backward_speedup_vs_baseline,3,1.000000000,NA,×,ratio of method mean to baseline mean
+baseline,backward_rasterization_kernel_speedup_vs_baseline,3,1.000000000,NA,×,ratio of method mean to baseline mean
+sw_b,fixed_state_full_backward_speedup_vs_baseline,3,2.143340016,NA,×,ratio of method mean to baseline mean
+sw_b,backward_rasterization_kernel_speedup_vs_baseline,3,3.455238653,NA,×,ratio of method mean to baseline mean
+sw_s,fixed_state_full_backward_speedup_vs_baseline,3,1.169730625,NA,×,ratio of method mean to baseline mean
+sw_s,backward_rasterization_kernel_speedup_vs_baseline,3,1.238216796,NA,×,ratio of method mean to baseline mean
