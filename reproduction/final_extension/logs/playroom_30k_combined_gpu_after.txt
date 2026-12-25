@@ -1,0 +1,4 @@
+UTC 2026-12-25T14:28:11Z
+index, name, temperature.gpu, power.draw [W], clocks.current.graphics [MHz], memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+0, NVIDIA GeForce RTX 3080 Ti, 50, 81.02 W, 1665 MHz, 0 MiB, 12288 MiB, 0 %
+--- compute processes ---

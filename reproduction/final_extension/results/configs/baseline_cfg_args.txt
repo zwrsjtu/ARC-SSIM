@@ -1,0 +1,1 @@
+Namespace(sh_degree=3, source_path='/root/autodl-tmp/datasets/tandt_db/db/playroom', model_path='/root/autodl-tmp/ARC-SSIM-release/output/final_extension/playroom_30k/baseline', images='images', resolution=-1, white_background=False, data_device='cpu', eval=True)

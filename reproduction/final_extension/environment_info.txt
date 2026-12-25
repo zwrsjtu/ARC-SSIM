@@ -1,0 +1,15 @@
+Final extension target environment (checked 2026-12-25 UTC)
+
+GPU: NVIDIA GeForce RTX 3080 Ti, 12288 MiB, compute capability 8.6
+Driver: 580.76.05
+PyTorch: 2.1.1
+PyTorch CUDA runtime: 12.1
+CUDA Toolkit/nvcc in arc_repro: 12.1.105
+System nvcc outside arc_repro: 11.8.89 (not used by the run scripts)
+Python: 3.11.6
+GCC/G++: 9.4.0
+Conda environment prefix used: /root/autodl-tmp/arc_repro
+GPU memory at idle before run: 0 MiB sampled
+Disk free before run: approximately 204 GB at /root/autodl-tmp
+
+The current 30k worktree is based on the Stage 3-only release commit. The original workspace's uncommitted Stage 4 edits were not used.

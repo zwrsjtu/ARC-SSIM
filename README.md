@@ -22,9 +22,12 @@ The recorded target is one NVIDIA RTX 3080 Ti (12 GiB, compute capability 8.6), 
 Clone all code dependencies before creating the environment:
 
 ```bash
-git clone --recursive https://github.com/zwrsjtu/ARC-SSIM.git
+git clone https://github.com/zwrsjtu/ARC-SSIM.git
 cd ARC-SSIM
-git submodule update --init --recursive
+git submodule update --init \
+  submodules/diff-gaussian-rasterization \
+  submodules/simple-knn \
+  third_party/fused-ssim
 
 conda env create -f environment-stage3.yml
 conda activate arc_ssim_repro
@@ -41,6 +44,7 @@ pip install --no-build-isolation third_party/fused-ssim
 ```
 
 Do not use the regular 3DGS rasterizer in place of the pinned DISTWAR submodule.
+`SIBR_viewers` is an optional upstream viewer submodule and is not required for the training/render/metric commands in this repository.
 
 ## Dataset
 
@@ -109,6 +113,8 @@ Use distinct `--rep` and `--output` for each process. Timing samples use CUDA Ev
 ## Results
 
 The reports and compact CSVs are under `reproduction/`. The Stage 3 Playroom factorial experiment has three independent runs per condition. Its recorded E2E means are 308.767 s (A), 221.675 s (B), 255.565 s (C) and 179.000 s (D); D/A is 1.725× and D/B is 1.238×. These values are historical measurements on the stated RTX 3080 Ti environment, not guarantees for another machine. Source CSVs state the sample count, measurement range and standard deviation type.
+
+The final extension adds one seed-0 Playroom 30,000-step run each for Baseline, ARC-SW-B and ARC-SW-B + Fused SSIM. Same-batch E2E times are 1481.458 s, 1158.330 s and 975.539 s; the combined run is 1.519× Baseline and 1.187× ARC-SW-B. These are single-run long-horizon observations, separate from the Stage 3 7,000-step three-run means. Full data, logs, scripts and limitations are in `reproduction/final_extension/`.
 
 ## Attribution and citations
 

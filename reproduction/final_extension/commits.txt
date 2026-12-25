@@ -1,0 +1,7 @@
+Parent Stage 3-only release commit: 498d60234f9f5544228310edd41e5c73b36f501f
+ARC upstream source commit: 1134887b6d0b25636a16a428efb16272fc9e8536
+DISTWAR Rasterizer submodule: 04ceb4d99cb5914cd0a3939793fe5693e961c6dd
+simple-knn submodule: 44f764299fa305faf6ec5ebd99939e0508331503
+Fused SSIM upstream submodule: a7c48d6dd7ac6dc39a7958c7c4452e0b10418f38
+Final extension is a local commit on branch arc-ssim-release, based on the clean Stage 3-only worktree. The final commit ID is reported by the delivery record after commit creation.
+The original workspace's Stage 4 modifications and results are excluded.

@@ -1,0 +1,10 @@
+scene,method,iteration,cumulative_training_loop_time_s_tqdm,psnr,ssim,lpips,interpretation
+Playroom,baseline,7000,277.0,29.27426528930664,0.8974753618240356,0.28746822476387024,Observed quality/time point only; no interpolation
+Playroom,baseline,15000,717.0,30.117403030395508,0.909541666507721,0.2517014145851135,Observed quality/time point only; no interpolation
+Playroom,baseline,30000,1446.0,29.9371337890625,0.9077532291412354,0.24350735545158386,Observed quality/time point only; no interpolation
+Playroom,arc,7000,195.0,29.33138084411621,0.896405816078186,0.2875637114048004,Observed quality/time point only; no interpolation
+Playroom,arc,15000,532.0,30.015439987182617,0.9079394936561584,0.2523934245109558,Observed quality/time point only; no interpolation
+Playroom,arc,30000,1122.0,29.960430145263672,0.9068040251731873,0.24369922280311584,Observed quality/time point only; no interpolation
+Playroom,combined,7000,154.0,29.53144073486328,0.8978683948516846,0.28785818815231323,Observed quality/time point only; no interpolation
+Playroom,combined,15000,439.0,30.238037109375,0.9093661904335022,0.25258320569992065,Observed quality/time point only; no interpolation
+Playroom,combined,30000,939.0,30.10762596130371,0.9073709845542908,0.2437487095594406,Observed quality/time point only; no interpolation

@@ -43,7 +43,7 @@ def calculate_ssim(image, target, backend):
     # SSIM computes gradients for image only, as the original training needs.
     return fused_ssim(image.unsqueeze(0), target.unsqueeze(0), padding="same")
 
-def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoint_iterations, checkpoint, debug_from, ssim_backend):
+def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoint_iterations, checkpoint, debug_from, ssim_backend, stage_timing_interval=0):
     first_iter = 0
     tb_writer = prepare_output_and_logger(dataset)
     gaussians = GaussianModel(dataset.sh_degree)
@@ -64,7 +64,12 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
     progress_bar = tqdm(range(first_iter, opt.iterations), desc="Training progress")
     first_iter += 1
     iteration_event_ms = []
+    training_loop_start_epoch_s = time.time()
     training_loop_start = time.perf_counter()
+    stage_timing_rows = []
+    previous_stage_iteration = 0
+    previous_stage_event_index = 0
+    previous_stage_wall = training_loop_start
     for iteration in range(first_iter, opt.iterations + 1):        
         if network_gui.conn == None:
             network_gui.try_connect()
@@ -152,6 +157,28 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
                 print("\n[ITER {}] Saving Checkpoint".format(iteration))
                 torch.save((gaussians.capture(), iteration), scene.model_path + "/chkpnt" + str(iteration) + ".pth")
 
+            if stage_timing_interval > 0 and (iteration % stage_timing_interval == 0 or iteration == opt.iterations):
+                stage_wall = time.perf_counter()
+                interval_events = [ms for _, ms in iteration_event_ms[previous_stage_event_index:]]
+                event_mean = sum(interval_events) / len(interval_events) if interval_events else float("nan")
+                if len(interval_events) > 1:
+                    event_sd = (sum((ms - event_mean) ** 2 for ms in interval_events) / (len(interval_events) - 1)) ** 0.5
+                else:
+                    event_sd = float("nan")
+                stage_timing_rows.append({
+                    "iteration_start": previous_stage_iteration + 1,
+                    "iteration_end": iteration,
+                    "interval_wall_s": stage_wall - previous_stage_wall,
+                    "cumulative_training_loop_wall_s": stage_wall - training_loop_start,
+                    "cuda_event_render_loss_backward_mean_ms": event_mean,
+                    "cuda_event_render_loss_backward_sample_sd_ms": event_sd,
+                    "gaussian_count": int(gaussians.get_xyz.shape[0]),
+                    "training_loss_ema": float(ema_loss_for_log),
+                })
+                previous_stage_iteration = iteration
+                previous_stage_event_index = len(iteration_event_ms)
+                previous_stage_wall = stage_wall
+
     loop_wall_s = time.perf_counter() - training_loop_start
     timing_path = os.path.join(scene.model_path, "training_timing.csv")
     with open(timing_path, "w", newline="") as timing_file:
@@ -162,8 +189,14 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
     mean_event_ms = sum(ms for _, ms in iteration_event_ms) / max(len(iteration_event_ms), 1)
     with open(summary_path, "w", newline="") as summary_file:
         summary_writer = csv.writer(summary_file)
-        summary_writer.writerow(["training_loop_wall_s", "iterations", "mean_cuda_event_iteration_ms"])
-        summary_writer.writerow([f"{loop_wall_s:.9f}", len(iteration_event_ms), f"{mean_event_ms:.9f}"])
+        summary_writer.writerow(["training_loop_wall_s", "iterations", "mean_cuda_event_iteration_ms", "training_loop_start_epoch_s"])
+        summary_writer.writerow([f"{loop_wall_s:.9f}", len(iteration_event_ms), f"{mean_event_ms:.9f}", f"{training_loop_start_epoch_s:.9f}"])
+    if stage_timing_rows:
+        stage_path = os.path.join(scene.model_path, "training_stage_timing.csv")
+        with open(stage_path, "w", newline="") as stage_file:
+            stage_writer = csv.DictWriter(stage_file, fieldnames=list(stage_timing_rows[0]))
+            stage_writer.writeheader()
+            stage_writer.writerows(stage_timing_rows)
     print(f"Training loop wall time: {loop_wall_s:.3f} s; CUDA Event iteration mean: {mean_event_ms:.3f} ms")
 
 def prepare_output_and_logger(args):    
@@ -241,6 +274,8 @@ if __name__ == "__main__":
     parser.add_argument("--checkpoint_iterations", nargs="+", type=int, default=[])
     parser.add_argument("--start_checkpoint", type=str, default = None)
     parser.add_argument("--ssim_backend", choices=["torch", "fused"], default="torch")
+    parser.add_argument("--stage_timing_interval", type=int, default=0,
+                        help="Write coarse per-interval wall/event/point-count timing rows; 0 disables it")
     args = parser.parse_args(sys.argv[1:])
     args.save_iterations.append(args.iterations)
     
@@ -258,7 +293,7 @@ if __name__ == "__main__":
     # Start GUI server, configure and run training
     network_gui.init(args.ip, args.port)
     torch.autograd.set_detect_anomaly(args.detect_anomaly)
-    training(lp.extract(args), op.extract(args), pp.extract(args), args.test_iterations, args.save_iterations, args.checkpoint_iterations, args.start_checkpoint, args.debug_from, args.ssim_backend)
+    training(lp.extract(args), op.extract(args), pp.extract(args), args.test_iterations, args.save_iterations, args.checkpoint_iterations, args.start_checkpoint, args.debug_from, args.ssim_backend, args.stage_timing_interval)
 
     # All done
     print("\nTraining complete.")
