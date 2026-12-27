@@ -14,13 +14,13 @@ This stage evaluates upstream Fused SSIM as the only additional training optimiz
 
 ## Environment and provenance
 
-Follow the [root README installation and dataset setup](../../README.md) first, including recursive submodules, the NumPy/MKL pins and both CUDA architecture variables. Run all commands below from the repository root in the active `arc_ssim_repro` environment, with `PLAYROOM_PATH` set. The measured environment was Python 3.11.6, PyTorch 2.1.1, CUDA runtime/toolkit 12.1, GCC 9.4 and an RTX 3080 Ti (CC 8.6).
+Follow the [root README installation and dataset setup](../../README.md) first, including the recursive submodules and single Conda solve. Run from the repository root in that same active environment with both CUDA architecture variables and `PLAYROOM_PATH` set. The measured environment was Python 3.11.6, PyTorch 2.1.1, CUDA runtime/toolkit 12.1, GCC 9.4 and an RTX 3080 Ti (CC 8.6).
 
 The Fused SSIM upstream commit is `a7c48d6dd7ac6dc39a7958c7c4452e0b10418f38`; ARC base commit is `1134887b6d0b25636a16a428efb16272fc9e8536`. See `environment_info.txt` and `commits.txt`. The experiment archive including the later 30k extension is present at `139292d967aed267697045339544f60207eed0c6`.
 
 ## Fresh factorial runs
 
-The portable runner accepts `GROUP [RUN_ID] [ITERATIONS]`. Groups A/B/C/D select Baseline/Torch, SW-B/Torch, Baseline/Fused and SW-B/Fused internally. It records external training wall time, stdout and one-second GPU samples in `LOG_ROOT`, and refuses to replace existing run outputs.
+The portable runner accepts `GROUP [RUN_ID] [ITERATIONS]`. Groups A/B/C/D select Baseline/Torch, SW-B/Torch, Baseline/Fused and SW-B/Fused internally. It records external training wall time, stdout and one-second GPU samples in `LOG_ROOT`, and checks each run’s model, log, timing, GPU samples and snapshots for collisions before starting. A failure can leave partial outputs. Retry with a fresh tag. On multi-GPU hosts, `nvidia-smi` samples all cards even when training sees only one.
 
 Choose a new run tag once per complete attempt, then run the four groups sequentially for each of three separate processes per condition:
 

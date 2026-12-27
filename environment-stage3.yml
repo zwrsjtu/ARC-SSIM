@@ -3,6 +3,8 @@ channels:
   - pytorch
   - nvidia
   - conda-forge
+  - defaults
+  - nodefaults  # Do not append additional channels from the user's Conda config.
 dependencies:
   - python=3.11.6
   - pytorch=2.1.1
@@ -10,8 +12,15 @@ dependencies:
   - torchaudio=2.1.1
   - pytorch-cuda=12.1
   - cuda-toolkit=12.1
+  - numpy=1.26.4
+  - mkl=2023.1.0
+  - matplotlib
   - plyfile=0.8.1
   - pip=22.3.1
   - tqdm
   - tensorboard
   - ninja
+  - cuda-nvcc=12.1.105
+  - cuda-cccl=12.1
+  - setuptools=69.5.1
+  - wheel=0.43.0

@@ -10,13 +10,13 @@ The extension files are present in repository commit `139292d967aed2676970453395
 
 ## Train and evaluate a new run
 
-First follow the [root README installation and dataset setup](../../README.md). Use the active `arc_ssim_repro` environment, keep its CUDA/toolchain variables, set `PLAYROOM_PATH`, and run the commands below from the repository root in the same Bash session.
+First follow the [root README installation and dataset setup](../../README.md). Run from the repository root in the same Bash session, keeping the environment, CUDA architecture variables and `PLAYROOM_PATH` from the root README.
 
 ```bash
 set -euo pipefail
-export PLAYROOM_PATH=/path/to/tandt_db/db/playroom
-export TORCH_CUDA_ARCH_LIST=8.6
-export CUDA_ARCHITECTURES=86
+: "${PLAYROOM_PATH:?Set PLAYROOM_PATH as in the root README}"
+: "${TORCH_CUDA_ARCH_LIST:?Set the PyTorch architecture}"
+: "${CUDA_ARCHITECTURES:?Set the Fused SSIM architecture}"
 export BALANCE_THRESHOLD=8
 export LONG_RUN_TAG="readme_$(date -u +%Y%m%dT%H%M%SZ)"
 export LONG_OUTPUT_ROOT="$PWD/output/final_extension/$LONG_RUN_TAG/models"
@@ -26,7 +26,7 @@ bash reproduction/final_extension/scripts/run_playroom_30k.sh
 bash reproduction/final_extension/scripts/evaluate_playroom_30k.sh
 ```
 
-Replace the dataset placeholder with the extracted Playroom scene. The architecture values above are for the recorded RTX 3080 Ti. Use a new tag for each complete attempt; the runners refuse to replace existing models, renders and logs.
+Use a new tag for each attempt. Training checks each method’s model and log destinations before starting it. Evaluation checks all nine checkpoint files, model configurations and output destinations before rendering. Both runners check GPU logs and snapshots. Failed commands may leave partial outputs. Keep those for diagnosis and retry with fresh destinations.
 
 Training executes Baseline/Torch, SW-B/Torch and SW-B/Fused sequentially from scratch at 30,000 iterations. It tests and saves at 7,000, 15,000 and 30,000 steps and writes six coarse 5k timing rows per run. The final 30k save is appended by `train.py`. The evaluation script renders all three checkpoints and then runs the official CUDA-based PSNR/SSIM/LPIPS evaluation. Its combined render/metric wall time is recorded separately from training E2E time.
 
@@ -47,7 +47,9 @@ CUDA_VISIBLE_DEVICES="" python reproduction/final_extension/scripts/collect_fina
 
 Keep `LONG_POST_ROOT` as an **absolute path inside `reproduction/final_extension/`**: the image collector records package-relative paths and requires that relationship. Use a new tag so these commands leave the committed CSVs and selected images intact. The aggregator refuses to replace derived CSVs unless `--overwrite` is explicitly passed; image selection refuses any nonempty destination. This workflow uses fresh destinations and requires neither override.
 
-The aggregator writes run, interval, quality, per-view, scalar and per-iteration CSVs under `$LONG_POST_ROOT/results`. The image collector selects low/median/high Baseline-PSNR views from the new 30k evaluation, copies unchanged PNGs and writes a new `image_manifest.csv`. Selected camera IDs may differ from the archived experiment.
+Aggregation assumes the recorded Playroom setup (threshold 8, 1264×832, seed 0). Keep all three runs, including the nine checkpoint PLYs, render directories, training logs, GPU samples, TensorBoard events and metric JSONs. The aggregator validates these inputs before writing run, interval, quality, per-view, scalar and per-iteration CSVs under `$LONG_POST_ROOT/results`. Approximate elapsed time is left blank if tqdm did not log the exact evaluation step.
+
+The image collector selects low/median/high Baseline-PSNR views from the new 30k evaluation, copies unchanged PNGs and writes a new `image_manifest.csv`. Selected camera IDs may differ from the archived experiment.
 
 ## Results and provenance
 
