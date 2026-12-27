@@ -3,16 +3,37 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 OUT_ROOT="${LONG_OUTPUT_ROOT:-$ROOT/output/final_extension/playroom_30k}"
 LOG_ROOT="${LONG_LOG_ROOT:-$ROOT/output/final_extension/logs}"
-mkdir -p "$LOG_ROOT"
-for method in baseline arc combined; do
+METHODS=(baseline arc combined)
+ITERATIONS=(7000 15000 30000)
+
+require_new() {
+  if [[ -e "$1" || -L "$1" ]]; then
+    echo "Refusing to overwrite: $1" >&2
+    exit "$2"
+  fi
+}
+
+# Check the entire batch before starting the monitor or rendering the first view.
+for log in "$LOG_ROOT"/playroom_30k_evaluation_{wall.txt,gpu.csv,gpu_before.txt,gpu_after.txt}; do
+  require_new "$log" 4
+done
+for method in "${METHODS[@]}"; do
   model="$OUT_ROOT/$method"
-  [[ -f "$model/point_cloud/iteration_30000/point_cloud.ply" ]] || { echo "Missing final model: $model" >&2; exit 2; }
-  for iteration in 7000 15000 30000; do
-    target="$model/test/ours_${iteration}"
-    [[ ! -e "$target" ]] || { echo "Refusing to overwrite render directory: $target" >&2; exit 3; }
+  require_new "$model/results.json" 6
+  require_new "$model/per_view.json" 6
+  require_new "$LOG_ROOT/metrics_playroom_30k_${method}.log" 4
+  for iteration in "${ITERATIONS[@]}"; do
+    require_new "$model/test/ours_${iteration}" 3
+    require_new "$LOG_ROOT/render_playroom_30k_${method}_${iteration}.log" 4
+    ply="$model/point_cloud/iteration_${iteration}/point_cloud.ply"
+    [[ -f "$ply" && -s "$ply" ]] || { echo "Missing or empty checkpoint: $ply" >&2; exit 2; }
   done
 done
-[[ ! -e "$LOG_ROOT/playroom_30k_evaluation_wall.txt" ]] || { echo "Refusing to overwrite evaluation timing" >&2; exit 4; }
+for method in "${METHODS[@]}"; do
+  config="$OUT_ROOT/$method/cfg_args"
+  [[ -f "$config" && -s "$config" ]] || { echo "Missing or empty config: $config" >&2; exit 2; }
+done
+mkdir -p "$LOG_ROOT"
 {
   date -u '+UTC %Y-%m-%dT%H:%M:%SZ'
   nvidia-smi --query-gpu=index,name,temperature.gpu,power.draw,clocks.gr,memory.used,memory.total,utilization.gpu --format=csv
@@ -23,15 +44,14 @@ nvidia-smi --query-gpu=timestamp,temperature.gpu,power.draw,clocks.gr,clocks.mem
 MONITOR_PID=$!
 trap 'kill "$MONITOR_PID" 2>/dev/null || true; wait "$MONITOR_PID" 2>/dev/null || true' EXIT
 START_NS="$(date +%s%N)"
-for method in baseline arc combined; do
+for method in "${METHODS[@]}"; do
   model="$OUT_ROOT/$method"
-  for iteration in 7000 15000 30000; do
+  for iteration in "${ITERATIONS[@]}"; do
     target="$model/test/ours_${iteration}"
     python "$ROOT/render.py" -m "$model" --iteration "$iteration" --skip_train --quiet \
       > "$LOG_ROOT/render_playroom_30k_${method}_${iteration}.log" 2>&1
     [[ -d "$target/renders" && -d "$target/gt" ]] || { echo "Incomplete render output: $target" >&2; exit 5; }
   done
-  [[ ! -e "$model/results.json" && ! -e "$model/per_view.json" ]] || { echo "Refusing to overwrite metrics: $model" >&2; exit 6; }
   python "$ROOT/metrics.py" -m "$model" > "$LOG_ROOT/metrics_playroom_30k_${method}.log" 2>&1
   [[ -s "$model/results.json" && -s "$model/per_view.json" ]] || { echo "Metrics missing: $model" >&2; exit 7; }
 done
