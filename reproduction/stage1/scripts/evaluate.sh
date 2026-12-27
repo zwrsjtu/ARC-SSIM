@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 ITERATIONS="${ITERATIONS:-7000}"
 LOG_ROOT="$ROOT/reproduction/logs"
 export TORCH_HOME="${TORCH_HOME:-/root/autodl-tmp/torch_cache}"
@@ -20,5 +20,5 @@ for method in baseline sw_b sw_s; do
   python "$ROOT/metrics.py" -m "$model" 2>&1 | tee "$LOG_ROOT/metrics_${method}.log"
   [[ -s "$model/results.json" ]] || { echo "Official metrics did not produce results.json for $method" >&2; exit 4; }
 done
-python "$ROOT/reproduction/scripts/collect_results.py" --root "$ROOT" --iterations "$ITERATIONS" --threshold "${BALANCE_THRESHOLD:-8}"
-python "$ROOT/reproduction/scripts/plot_results.py" --root "$ROOT"
+python "$ROOT/reproduction/stage1/scripts/collect_results.py" --root "$ROOT" --iterations "$ITERATIONS" --threshold "${BALANCE_THRESHOLD:-8}"
+python "$ROOT/reproduction/stage1/scripts/plot_results.py" --root "$ROOT"

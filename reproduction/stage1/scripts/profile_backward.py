@@ -67,7 +67,7 @@ def measured_backward(tensor, *backward_args, **backward_kwargs):
 
 
 torch.Tensor.backward = measured_backward
-train_path = Path(__file__).resolve().parents[2] / "train.py"
+train_path = Path(__file__).resolve().parents[3] / "train.py"
 sys.path.insert(0, str(train_path.parent))
 sys.argv = [str(train_path), *train_args]
 runpy.run_path(str(train_path), run_name="__main__")

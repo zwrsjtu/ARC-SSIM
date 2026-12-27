@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 ENV_PREFIX="${ENV_PREFIX:-/root/autodl-tmp/arc_repro}"
 CONDA_EXE="${CONDA_EXE:-/root/miniconda3/bin/conda}"
 MAMBA_EXE="${MAMBA_EXE:-/root/autodl-tmp/tools/bin/micromamba}"
@@ -12,7 +12,7 @@ export MAMBA_ROOT_PREFIX="${MAMBA_ROOT_PREFIX:-/root/autodl-tmp/mamba_root}"
 export MAMBA_DOWNLOAD_THREADS="${MAMBA_DOWNLOAD_THREADS:-1}"
 export MAMBA_REMOTE_MAX_RETRIES="${MAMBA_REMOTE_MAX_RETRIES:-12}"
 export MAMBA_REMOTE_CONNECT_TIMEOUT_SECS="${MAMBA_REMOTE_CONNECT_TIMEOUT_SECS:-30}"
-mkdir -p "$CONDA_PKGS_DIRS" "$MAMBA_ROOT_PREFIX"
+mkdir -p "$CONDA_PKGS_DIRS" "$MAMBA_ROOT_PREFIX" "$ROOT/reproduction/logs"
 if [[ ! -x "$ENV_PREFIX/bin/python" ]]; then
   if [[ -x "$MAMBA_EXE" ]]; then
     "$MAMBA_EXE" create --yes --prefix "$ENV_PREFIX" \
@@ -92,6 +92,6 @@ if torch.cuda.is_available():
 print('diff_gaussian_rasterization import OK')
 print('simple_knn._C import OK')
 PYCODE
-conda env export --no-builds --prefix "$ENV_PREFIX" > "$ROOT/reproduction/environment_export.yml"
+conda env export --no-builds --prefix "$ENV_PREFIX" > "$ROOT/reproduction/logs/environment_export.yml"
 python -m pip freeze > "$ROOT/reproduction/logs/pip_freeze.txt"
 "$CONDA_EXE" list --explicit --prefix "$ENV_PREFIX" > "$ROOT/reproduction/logs/conda_explicit.txt"

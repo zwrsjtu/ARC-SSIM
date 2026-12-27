@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 PLAYROOM_PATH="${PLAYROOM_PATH:-/root/autodl-tmp/datasets/tandt_db/db/playroom}"
 ITERATIONS="${ITERATIONS:-7000}"
 THRESHOLD="${BALANCE_THRESHOLD:-8}"
@@ -48,4 +48,4 @@ for spec in '0 baseline' '1 sw_b' '2 sw_s'; do
   printf 'mode=%s\nmethod=%s\nthreshold=%s\niterations=%s\nscene=playroom\nmodel=%s\nsource=%s\nresolution=1264x832\ndata_device=cpu\nseed=0\n' \
     "$mode" "$method" "$THRESHOLD" "$ITERATIONS" "$model" "$PLAYROOM_PATH" > "$model/reproduction_run.txt"
 done
-python "$ROOT/reproduction/scripts/collect_results.py" --root "$ROOT" --iterations "$ITERATIONS" --threshold "$THRESHOLD"
+python "$ROOT/reproduction/stage1/scripts/collect_results.py" --root "$ROOT" --iterations "$ITERATIONS" --threshold "$THRESHOLD"

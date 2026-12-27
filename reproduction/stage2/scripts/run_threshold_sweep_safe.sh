@@ -29,7 +29,8 @@ snapshot() {
 }
 
 run_one() {
-  local method="$1" mode="$2" threshold="$3" rep="$4" tag="$threshold"
+  local method="$1" mode="$2" threshold="$3" rep="$4"
+  local tag="$threshold"
   [[ "$method" == baseline ]] && tag=na
   local dir="$RAW/$method/threshold_${tag}/rep_${rep}/attempt_01"
   mkdir -p "$dir"
