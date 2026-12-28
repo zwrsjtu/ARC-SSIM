@@ -35,6 +35,14 @@ bash reproduction/stage2/scripts/run_threshold_sweep.sh
 
 Each threshold/mode is a fresh process because the rasterizer caches environment variables on first backward. This uses the same Playroom 7000-step baseline PLY, five fixed official test cameras, the original training loss, 20 warm-up backward passes, and 50 CUDA Event backward samples per view. It performs no optimizer updates or densification. A separate one-pass PyTorch Profiler capture measures the rasterizer backward kernel. Gradient tensors are checked against per-view Baseline gradients.
 
+### Gradient reference initialization
+
+The benchmark stores one Baseline gradient reference per view in `--reference-dir`. When Baseline `--rep 1` finds no reference, it saves the current gradient and immediately compares it with itself. A fresh run with the default five views therefore starts with five zero-error initialization rows. When a reference already exists and its recorded model PLY hash matches, the same call loads that reference and makes a new comparison. The safe wrapper starts with a new reference directory, so its 285 rows include five initialization rows and 280 comparisons with saved references. The five self-comparisons are not independent evidence of gradient agreement.
+
+The archived `gradient_validation.csv` instead has nonzero errors in all five Baseline rep-1 rows. The original course package contains GPU snapshots for three attempts of that configuration. The five reference-hash sidecars have ZIP modification times between the archived modification times of the second attempt's two snapshots, and before the third attempt. Together with the historical report's post-measurement CSV-writing failure, this supports reference creation before a successful retry. It is a reconstruction from the script and archived metadata: the package omits the reference `.pt` tensors and threshold-attempt stdout. The sidecar hashes identify the PLY model, not the gradient file contents.
+
+The report uses the archived comparisons with cached references. A fresh run's initialization rows should be distinguished from repeated Baseline comparisons when summarizing results; the archived rows should not be replaced by zeros to imitate a new run.
+
 ## DrJohnson cross-scene experiment
 
 ```bash

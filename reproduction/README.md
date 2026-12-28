@@ -34,4 +34,6 @@ Additional files at this level include the source excerpts, personal-contributio
 
 ## Measurements and omissions
 
-Stage 2 E2E training repetitions, Stage 2 fixed-checkpoint profiler captures, Stage 3 SSIM microbenchmarks, Stage 3 fixed-checkpoint component measurements, Stage 3 end-to-end factorial training and the 30k extension are separate measurement scopes. See each CSV's `scope`, run count and SD columns before comparing values. Full profiler traces and the original Stage 1–3 training logs are retained in the course archive and original experiment directory. The 30k extension includes its archived logs under `final_extension/logs/` and extracted TensorBoard scalar values under `final_extension/results/`.
+Stage 2 E2E training repetitions, Stage 2 fixed-checkpoint profiler captures, Stage 3 SSIM microbenchmarks, Stage 3 fixed-checkpoint component measurements, Stage 3 end-to-end factorial training and the 30k extension are separate measurement scopes. See each CSV's `scope`, run count and SD columns before comparing values.
+
+The original course package includes Stage 1–3 logs, profiler CSV summaries and raw CUDA Event latency samples. Its `missing_materials.md` states that Chrome profiler trace JSON files were not copied into the package; full Chrome traces are absent from both the supplied package and this repository. The 30k extension includes its archived logs under `final_extension/logs/` and extracted TensorBoard scalar values under `final_extension/results/`.

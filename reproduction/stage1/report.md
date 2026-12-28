@@ -84,7 +84,7 @@ ARC 论文在 RTX 4090 的多种工作负载上报告 ARC-SW gradient computatio
 - `/usr/bin/time` 不存在：wall-clock 计时改用 `date +%s%N`，保留完整毫秒精度。
 - profiler 首次启动缺仓库根目录导致 import 失败：在复现脚本中修正 `sys.path`，并重新完成三个模式的 7000-step独立 profiling。
 - 官方 metrics 输出的 JSON schema 与初始采集器预期不同：修正采集器后重新收集表格及图表。
-- Nsight Compute 2024.1.1.0 可运行，但三个短 profile 均因 `ERR_NVGPUCTRPERM` / 无权限访问 GPU performance counters 失败（`logs/ncu_*.log`）。因此没有伪造 atomic 数、SM occupancy、memory throughput 或 warp stall 计数。Nsight Systems 不在环境中。PyTorch profiler 的 kernel 时间与 trace 已保留，但不能替代这些硬件计数器。
+- Nsight Compute 2024.1.1.0 可运行，但三个短 profile 均因 `ERR_NVGPUCTRPERM` / 无权限访问 GPU performance counters 失败（`logs/ncu_*.log`）。因此没有伪造 atomic 数、SM occupancy、memory throughput 或 warp stall 计数。Nsight Systems 不在环境中。PyTorch profiler 的 kernel 时间保存在 CSV 中；完整 Chrome trace JSON 未包含在当前仓库和课程资料包内。已有 kernel 计时不能替代这些硬件计数器。
 
 ## 11. 未完成项目和局限性
 

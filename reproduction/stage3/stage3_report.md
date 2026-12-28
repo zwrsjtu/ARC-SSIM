@@ -133,31 +133,16 @@ The operator-level gain is large, but the Fused-only E2E gain is 1.208× because
 - A preliminary DrJohnson component-profile launch omitted `--eval` and stopped at the camera-count guard before taking measurements; its failure log is preserved. Retry outputs use `--eval` and are the ones reported. The profiling CSV writer initially used a constant method label for Baseline mode 0; the label only was corrected from the logged `BW_IMPLEMENTATION=0` and `renderCUDABW_original` kernel name. Numeric samples were not changed; the audit is `results/profile_metadata_corrections.md`.
 - Existing ARC/Baseline comparisons were rerun under one Stage 3 environment for Playroom factorial analysis; historical Stage 1/2 values are not mixed into these means.
 
-## 10. Historical command record
+## 10. Runner interfaces and correction to the original examples
 
-The block below records the original server environment and wrapper arguments used during Stage 3. The current portable runner accepts `GROUP [RUN_ID] [ITERATIONS]`; use the [current README](README.md) for a new run. The historical four-argument calls below are retained as provenance.
+The original report listed four-argument factorial examples such as `A 0 torch 1`. These examples are a documentation error: the original course package's `reproducibility/scripts/stage3/run_factorial_one.sh` requires exactly three arguments and would reject them. They are not verified historical wrapper invocations.
 
-```bash
-export PATH=/root/autodl-tmp/arc_repro/bin:$PATH
-export CUDA_HOME=/root/autodl-tmp/arc_repro
-export TORCH_CUDA_ARCH_LIST=8.6
-export LD_LIBRARY_PATH="$CUDA_HOME/lib:$CUDA_HOME/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+| Script version | Accepted arguments | Example of the accepted syntax |
+| --- | --- | --- |
+| Original course package | `GROUP ARC_MODE SSIM_BACKEND` | `A_run1 0 torch` |
+| Current portable runner | `GROUP [RUN_ID] [ITERATIONS]` | `A run1 7000` |
 
-# Smoke test each factorial combination
-reproduction/stage3/scripts/smoke_factorial.sh
-
-# One full run per group (choose fresh run IDs and output directories)
-reproduction/stage3/scripts/run_factorial_one.sh A 0 torch 1
-reproduction/stage3/scripts/run_factorial_one.sh B 1 torch 1
-reproduction/stage3/scripts/run_factorial_one.sh C 0 fused 1
-reproduction/stage3/scripts/run_factorial_one.sh D 1 fused 1
-
-# DrJohnson single runs
-reproduction/stage3/scripts/run_drjohnson_one.sh baseline 0 torch
-reproduction/stage3/scripts/run_drjohnson_one.sh arc 1 torch
-reproduction/stage3/scripts/run_drjohnson_one.sh arc_fused 1 fused
-reproduction/stage3/scripts/evaluate_drjohnson.sh
-```
+In the archived script, `GROUP` supplies the output label, while the ARC mode and SSIM backend are passed separately. The archived logs record the expanded `python train.py` command and output path, rather than the wrapper invocation itself. In the current runner, A/B/C/D select the ARC mode and SSIM backend internally. Use the [current README](README.md) for the complete fresh-run commands and environment setup.
 
 For source inspection and fixed operator benchmarks, see `scripts/validate_fused_ssim.py`, `scripts/ssim_microbenchmark.py`, and `scripts/ssim_bottleneck.py`. Do not reuse an existing model output path; the training wrappers refuse overwrites.
 
