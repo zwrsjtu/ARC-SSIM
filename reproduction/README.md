@@ -1,6 +1,8 @@
 # Reproduction records
 
-This directory contains the Stage 1–3 source notes and compact measurements committed with ARC-SSIM. It does not contain datasets, PLY models, optimizer checkpoints, raw event files, machine-specific logs or the incomplete Stage 4 attempt.
+This directory contains the Stage 1–3 source notes and measurements, together with the Playroom 30k extension. The extension includes archived training and evaluation logs and GPU snapshots. Datasets, PLY models, optimizer checkpoints, raw TensorBoard event files and the incomplete Stage 4 attempt are excluded.
+
+The [final report data index](REPORT_DATA_INDEX.md) maps report sections and figures to the current CSV paths and calculation methods. For new runs, use the [root README](../README.md), [Stage 3 README](stage3/README.md) and [30k README](final_extension/README.md).
 
 ## Stage 1
 
@@ -26,6 +28,10 @@ The factorial runner refuses to overwrite existing outputs. It writes ignored mo
 
 Additional files at this level include the source excerpts, personal-contribution statement, references, cross-stage summary and CSV data dictionary.
 
+## Playroom 30k extension
+
+[final_extension/](final_extension/README.md) contains one 30,000-step run each for Baseline, ARC-SW-B and ARC-SW-B + Fused SSIM. Its CSV results, selected images and [archived logs](final_extension/logs/) are kept together. These are single-run observations from a separate batch, not additional repetitions of the Stage 3 7k factorial experiment.
+
 ## Measurements and omissions
 
-Stage 2 E2E training repetitions, Stage 2 fixed-checkpoint profiler captures, Stage 3 SSIM microbenchmarks, Stage 3 fixed-checkpoint component measurements and Stage 3 end-to-end factorial training are separate measurement scopes. See each CSV's `scope`, run count and SD columns before comparing values. Profiler traces and raw training logs are not included in this source repository; the course archive and original experiment directory retain them.
+Stage 2 E2E training repetitions, Stage 2 fixed-checkpoint profiler captures, Stage 3 SSIM microbenchmarks, Stage 3 fixed-checkpoint component measurements, Stage 3 end-to-end factorial training and the 30k extension are separate measurement scopes. See each CSV's `scope`, run count and SD columns before comparing values. Full profiler traces and the original Stage 1–3 training logs are retained in the course archive and original experiment directory. The 30k extension includes its archived logs under `final_extension/logs/` and extracted TensorBoard scalar values under `final_extension/results/`.
