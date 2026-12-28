@@ -1,5 +1,9 @@
 # ARC Stage 1–3 课程 Report 写作总索引
 
+本文保留 Stage 1–3 原资料包的写作摘要。下文的 `data/…`、`reproducibility/…`、`withdrawn_or_audit/…` 和 `missing_materials.md` 是原资料包中的路径，不是当前 GitHub 仓库的目录结构。部分表经过汇总、改名或补充溯源字段，不能仅凭相似文件名视为与原始 CSV 逐列相同。
+
+查阅最终报告各章节、图表和计算公式所对应的仓库文件，请使用[论文数据索引](REPORT_DATA_INDEX.md)。其中也包含本摘要之后补充的 30k 训练、阶段计时和逐视角分析。当前环境快照见 [Stage 1](stage1/environment_info.txt) 和 [Stage 3](stage3/environment_info.txt)；新运行的安装说明见[仓库 README](../README.md)。
+
 **研究主题：** 面向可微渲染的 GPU 并行优化：ARC 的独立复现与算子融合扩展。Stage 1–3 为正式研究范围；Stage 4 Fused Adam 不纳入报告或成果。
 
 ## 背景与方法
@@ -33,4 +37,4 @@
 
 ## 推荐引用
 
-ARC ASPLOS DOI10.1145/3669940.3707238；3DGS DOI10.1145/3592433；Taming 3DGS DOI10.1145/3680528.3687694；Amdahl DOI10.1145/1465482.1465560。完整条目见references/references.bib和references/references.md。
+ARC ASPLOS DOI10.1145/3669940.3707238；3DGS DOI10.1145/3592433；Taming 3DGS DOI10.1145/3680528.3687694；Amdahl DOI10.1145/1465482.1465560。当前仓库的完整条目见 [references.bib](references.bib) 和 [references.md](references.md)。

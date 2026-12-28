@@ -1,17 +1,19 @@
 # ARC-SW reproduction — stage 2
 
-This directory contains additional independent runs, a fixed-state threshold sweep, and the DrJohnson cross-scene experiment. The original first-stage files under `reproduction/` and `output/playroom/{baseline,sw_b,sw_s}` are retained unchanged.
+This directory records additional independent runs, a fixed-state threshold sweep, and the DrJohnson cross-scene experiment. The first-stage report and compact measurements are under [`../stage1/`](../stage1/). Model paths such as `output/playroom/{baseline,sw_b,sw_s}` refer to the original experiment host; those models are not included in this repository.
+
+This is a historical workflow record. The commands below use the original machine's environment and output layout. For current installation and new runs, follow the [root README](../../README.md). For the final report's figures, tables and calculations, use the [report data index](../REPORT_DATA_INDEX.md).
 
 ## Environment and safety
 
-The existing Conda environment is `/root/autodl-tmp/arc_repro`. Activate it before invoking scripts:
+The original host used the Conda environment `/root/autodl-tmp/arc_repro`, activated as follows:
 
 ```bash
 source /root/miniconda3/etc/profile.d/conda.sh
 conda activate /root/autodl-tmp/arc_repro
 ```
 
-The wrappers refuse to overwrite existing model outputs. Completed benchmark attempts are skipped; failed attempts and logs remain under `logs/` and `results/*_raw/`. Training and fixed-workload runs are serialized on GPU 0.
+The original workflow serialized training and fixed-workload runs on GPU 0. It wrote attempt logs under `logs/` and `results/*_raw/`; those directories are not included in the current Stage 2 snapshot. Compact per-run, per-view and aggregate CSVs remain in `results/`.
 
 ## Run additional Playroom replicates
 
@@ -45,13 +47,16 @@ The fixed-state benchmark loads the common DrJohnson Baseline checkpoint and use
 
 ## Full-training Amdahl measurements
 
+The following commands are retained as execution history. They require `patches/train_backward_event_instrumentation.patch`, which is not included in this snapshot, together with the original raw measurement inputs. They cannot regenerate the Amdahl measurements from this checkout. The recorded results remain available in [`results/amdahl_analysis.csv`](results/amdahl_analysis.csv) and [`results/training_stage_profile.csv`](results/training_stage_profile.csv); see also [Archived workflow limits](../../README.md#archived-workflow-limits).
+
 ```bash
+# Historical commands; the instrumentation patch is not included.
 bash reproduction/stage2/scripts/run_amdahl_profiles.sh
 python reproduction/stage2/scripts/analyze_amdahl.py --repo-root .
 python reproduction/stage2/scripts/plot_stage2_final.py --stage-root reproduction/stage2
 ```
 
-The Amdahl wrapper temporarily applies `patches/train_backward_event_instrumentation.patch` to capture backward CUDA Event intervals in a separate three-mode 7000-step run, then restores `train.py` if the script applied the patch. The normal repeated-run and DrJohnson training measurements do not use this instrumentation.
+During the original measurements, the Amdahl wrapper temporarily applied that patch to capture backward CUDA Event intervals in a separate three-mode 7000-step run, then restored `train.py`. The normal repeated-run and DrJohnson training measurements did not use this instrumentation.
 
 ## Results
 
@@ -62,8 +67,8 @@ The Amdahl wrapper temporarily applies `patches/train_backward_event_instrumenta
 - Gradient checks: `results/gradient_validation.csv` and `gradient_validation_summary.csv`
 - DrJohnson metrics/timings: `results/cross_scene_benchmark.csv` and `cross_scene_quality.csv`
 - Derived Amdahl analysis: `results/amdahl_analysis.csv`
-- Scripts and exact command/log/telemetry records: `scripts/` and `logs/`
-- Figures use English labels and are saved as ≥300-DPI PNG and vector PDF in `figures/`.
+- Measurement and analysis source: `scripts/`. Original per-attempt logs and telemetry under `logs/` are not included in this Stage 2 snapshot.
+- Figures were generated with English labels as ≥300-DPI PNG and vector PDF under `figures/`; those rendered files are not included here. The corresponding compact CSVs remain in `results/`.
 
 An `NA` denotes an unavailable measurement. No Nsight hardware-counter values are inferred where access is denied.
 
@@ -72,5 +77,5 @@ An `NA` denotes an unavailable measurement. No Nsight hardware-counter values ar
 - Playroom formal training: 3 independent runs per method after including the verified phase-one run. E2E mean ± SD: Baseline 280.674 ± 1.082 s, SW-B 197.973 ± 1.046 s, SW-S 249.636 ± 2.961 s.
 - Fixed-state Playroom threshold scan: all 9 requested thresholds for SW-B and SW-S, 3 processes, 5 fixed views, 20 warm-up and 50 timed backward passes per view. SW-B kernel/full-backward minima are threshold 16/12; SW-S minima are 28/32.
 - DrJohnson: one 7000-step training per mode; 33 test views; fixed Baseline checkpoint benchmark uses three processes per mode.
-- Amdahl: 7000 backward Event samples per mode. The temporary measurement hook was removed after the run; `git diff -- train.py` is empty.
-- Run logs, pre/post GPU snapshots, utilization samples, failed attempts and worker time accounting are retained under `logs/` and `results/*_raw/`. See [`../stage2_report.md`](../stage2_report.md), [`../../reproduction_report_v2.md`](../../reproduction_report_v2.md), and [`../../presentation_results.md`](../../presentation_results.md).
+- Amdahl: 7000 backward Event samples per mode. The temporary measurement hook was removed after the original run; the required patch is absent from this snapshot as noted above.
+- The original run logs, GPU snapshots, utilization samples, failed attempts and worker-time accounting used `logs/` and `results/*_raw/`; these directories were not committed. The current records are [this stage's report](report.md), the [Stage 1 report](../stage1/report.md), and the [report data index](../REPORT_DATA_INDEX.md).

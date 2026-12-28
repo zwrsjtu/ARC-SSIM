@@ -2,6 +2,10 @@
 
 此索引由资料包内CSV实际header生成；原始阶段CSV保留原列名和值。
 
+下文的 `data/…`、`images/…` 和 `reports/…` 沿用原资料包布局，供追溯当时的表名与字段；这些路径不对应当前 GitHub 目录。资料包中的规范化表可能重命名列、合并阶段数据或增加来源字段，不能将其与仓库中的同源原始 CSV 自动视为同一张表。
+
+当前仓库的文件定位、最终报告的章节/图表对应关系及计算口径见[论文数据索引](REPORT_DATA_INDEX.md)。30k 扩展表的现行字段说明见 [final_extension/DATA_DICTIONARY.md](final_extension/DATA_DICTIONARY.md)。以下历史字段定义保留原样。
+
 ## 通用约定
 
 - 字段后缀优先给出单位：_s秒、_ms毫秒、_mb MiB、_pct百分比、speedup无量纲倍数。

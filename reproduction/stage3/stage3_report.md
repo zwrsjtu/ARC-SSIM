@@ -1,5 +1,7 @@
 # ARC-SW + Fused SSIM：第三阶段实验报告
 
+本文件记录 Stage 3 的归档实验；当前环境配置与运行入口见 [README](README.md)。
+
 ## 摘要
 
 本阶段在 ARC-SW 复现代码中接入官方 Fused SSIM，只改变 SSIM 后端，没有采用 Taming 3DGS 的其他优化，也没有改动 ARC CUDA Rasterizer、优化器或密集化策略。平台为 NVIDIA RTX 3080 Ti（12 GiB，CC 8.6），PyTorch 2.1.1 / CUDA 12.1。固定 Playroom checkpoint 的测量显示，原始 SSIM forward 与 backward 共占一个无评估、无密集化的训练式迭代区间约 23.3%。在 1264×832 图像上，Fused SSIM 的局部 forward、backward、总耗时加速比分别为 15.14×、7.62×、10.90×。
@@ -59,7 +61,7 @@ SSIM forward + backward 为 6.754 ms，占该区间 **23.30%**。这来自分开
 | C Baseline + Fused | 0.328 ± 0.012 | 0.335 ± 0.010 | 21.408 ± 1.275 | 18.017 ± 0.770 | 8.609 ± 0.008 | 35.741 ± 2.004 |
 | D SW-B + Fused | 0.338 ± 0.026 | 0.343 ± 0.017 | 9.089 ± 0.986 | 5.974 ± 0.301 | 8.602 ± 0.008 | 23.214 ± 2.013 |
 
-在这批真实渲染张量上，Fused SSIM 的 forward/backward speedup 为 C/A 的 11.74×/8.88×、D/B 的 11.99×/8.99×；它们与连续内存随机输入微基准的 15.14×/7.62×有差异，故两种输入工作负载分别报告。固定区间 D/B 为 1.262×。上表不是训练期间的逐 iteration 组件平均，也不是 n=3 的运行间 SD。
+在这批真实渲染张量上，C 相对 A 的前向/反向加速比（`T_A/T_C`）为 11.74×/8.88×，D 相对 B（`T_B/T_D`）为 11.99×/8.99×；它们与连续内存随机输入微基准的 15.14×/7.62×有差异，故两种输入工作负载分别报告。完整固定区间中，D 相对 B 的加速比 `T_B/T_D` 为 1.262×。上表不是训练期间的逐 iteration 组件平均，也不是 n=3 的运行间 SD。
 
 ### 4.2 SSIM CUDA Event 微基准
 
@@ -109,7 +111,7 @@ Each method was trained once at the dataset's native 1332×876 resolution for 7,
 | ARC-SW-B | 256.772 | 247.097 | 23.583 | 7.772 ± 1.867 | 1.373× | 2.870× | 4,855 | 1,887,802 | 26.9945 | 0.861345 | 0.332890 |
 | ARC-SW-B + Fused SSIM | 209.544 | 200.041 | 16.942 | 7.772 ± 1.867 | 1.683× | 2.870× | 5,351 | 1,884,870 | 27.0644 | 0.862466 | 0.331982 |
 
-DrJohnson combined training took 1.225× less time than SW-B alone (18.4% reduction). The same direction appears in Playroom; numeric speedups differ. DrJohnson's measured fixed backward kernel is slower and its image is larger, but this evidence alone does not identify atomic collision rates or prove the cause. Scene workload, view coverage, and the training trajectory differ; no hardware atomic counters were available. DrJohnson is n=1/method, so quality and speed results have no between-run SD.
+DrJohnson combined training has a 1.225× speedup over SW-B alone (`T_SW-B/T_combined`), equivalent to an 18.4% reduction in time. The same direction appears in Playroom; numeric speedups differ. DrJohnson's measured fixed backward kernel is slower and its image is larger, but this evidence alone does not identify atomic collision rates or prove the cause. Scene workload, view coverage, and the training trajectory differ; no hardware atomic counters were available. DrJohnson is n=1/method, so quality and speed results have no between-run SD.
 
 ## 8. Amdahl analysis and interpretation
 
@@ -131,9 +133,9 @@ The operator-level gain is large, but the Fused-only E2E gain is 1.208× because
 - A preliminary DrJohnson component-profile launch omitted `--eval` and stopped at the camera-count guard before taking measurements; its failure log is preserved. Retry outputs use `--eval` and are the ones reported. The profiling CSV writer initially used a constant method label for Baseline mode 0; the label only was corrected from the logged `BW_IMPLEMENTATION=0` and `renderCUDABW_original` kernel name. Numeric samples were not changed; the audit is `results/profile_metadata_corrections.md`.
 - Existing ARC/Baseline comparisons were rerun under one Stage 3 environment for Playroom factorial analysis; historical Stage 1/2 values are not mixed into these means.
 
-## 10. Reproduction commands
+## 10. Historical command record
 
-The exact, guarded scripts and run records are under `scripts/` and `logs/`. On the existing server environment:
+The block below records the original server environment and wrapper arguments used during Stage 3. The current portable runner accepts `GROUP [RUN_ID] [ITERATIONS]`; use the [current README](README.md) for a new run. The historical four-argument calls below are retained as provenance.
 
 ```bash
 export PATH=/root/autodl-tmp/arc_repro/bin:$PATH

@@ -12,7 +12,8 @@ This repository records an independent reproduction of ARC's software reductions
 - `third_party/fused-ssim`: official Fused SSIM submodule pinned at `a7c48d6dd7ac6dc39a7958c7c4452e0b10418f38`.
 - `reproduction/stage1`, `stage2`, `stage3`: reports, scripts and lightweight CSV results. Large checkpoints, datasets, training outputs and profiler traces are excluded.
 - [`reproduction/final_extension/`](reproduction/final_extension/README.md): Playroom 30k training, evaluation, logs, CSVs and selected images.
-- `reproduction/MASTER_SUMMARY.md` and `reproduction/DATA_DICTIONARY.md`: cross-stage result index and field definitions.
+- [`reproduction/REPORT_DATA_INDEX.md`](reproduction/REPORT_DATA_INDEX.md): final report sections and figures mapped to current CSV paths, statistical units and calculation formulas.
+- `reproduction/MASTER_SUMMARY.md` and `reproduction/DATA_DICTIONARY.md`: historical report-package index and field definitions. Their `data/…` paths refer to the original package layout; use the report data index above for this repository.
 
 The archived experiment files, including the 30k extension, are present at commit `139292d967aed267697045339544f60207eed0c6`. The commands below create new outputs; the reported measurements remain the archived observations.
 

@@ -1,12 +1,14 @@
 # ARC-SW 第二阶段复现报告
 
-日期：2026-12-17。平台为本机 NVIDIA RTX 3080 Ti。本文区分源码事实、原作者结果、本阶段实测和基于结果的解释。本阶段只复现 ARC-SW 已有实现，没有提出新算法、实现 ARC-HW 或修改 CUDA 归约算法。第一阶段文件与模型未覆盖；结果明细和原始记录均保存在 `reproduction/stage2/`。
+日期：2026-12-17。平台为本机 NVIDIA RTX 3080 Ti。本文区分源码事实、原作者结果、本阶段实测和基于结果的解释。本阶段只复现 ARC-SW 已有实现，没有提出新算法、实现 ARC-HW 或修改 CUDA 归约算法。第一阶段文件与模型在当时的实验中未覆盖；当前仓库保留本阶段的源码和紧凑 CSV 结果。
+
+本文是历史实验记录。下文的机器绝对路径、模型、`figures/`、`logs/` 和 `results/*_raw/` attempt 目录沿用原实验布局；这些产物目录未随当前 Stage 2 仓库提交。现存数据见 [`results/`](results/)，最终课程报告的图表与计算口径见[论文数据索引](../REPORT_DATA_INDEX.md)。当前环境安装和新运行入口见[仓库 README](../../README.md)。
 
 ## 1. 研究问题和源码语义
 
 3D Gaussian Splatting 反向传播将不同像素的梯度累加到共同 Gaussian 参数。原始 CUDA 路径对每个贡献直接执行全局 `atomicAdd`。ARC 的核心思路是在 warp 内合并相同地址的梯度，再按 warp 内活跃贡献数选择在 SM 归约或直接走全局 atomic。ARC-SW 提供 Butterfly（SW-B）和 Serialized（SW-S）两种软件实现。[ARC ASPLOS 2025 论文](https://people.mpi-sws.org/~cgiannoula/assets/publications/ARC_asplos25_full.pdf)；[作者 DISTWAR 仓库](https://github.com/Accelsnow/gaussian-splatting-distwar)。
 
-用户给出的 arXiv:2401.05345 是较早的 DISTWAR 预印本，不是 ARC 论文编号；本项目复现的是 ARC 论文的软件路径所对应的 Accelsnow DISTWAR 仓库。源码路径、函数、关键行号、伪代码及归约流程图见 [source_analysis.md](stage2/source_analysis.md) 和 [归约流程图](stage2/figures/reduction_flow.pdf)。
+用户给出的 arXiv:2401.05345 是较早的 DISTWAR 预印本，不是 ARC 论文编号；本项目复现的是 ARC 论文的软件路径所对应的 Accelsnow DISTWAR 仓库。源码路径、函数、关键行号、伪代码及归约流程图见 [source_analysis.md](source_analysis.md) 和 归约流程图（原文件 `figures/reduction_flow.pdf`）。
 
 在固定 Rasterizer commit `04ceb4d99cb5914cd0a3939793fe5693e961c6dd` 中：
 
@@ -18,7 +20,7 @@
 
 ## 2. 环境、数据和公平性
 
-环境、commit、数据下载校验及安装记录沿用第一阶段：RTX 3080 Ti 12 GiB、CC 8.6，Python 3.11.6、PyTorch 2.1.1+cu121、CUDA Toolkit 12.1、GCC/G++ 9.4。使用既有 Conda 环境 `/root/autodl-tmp/arc_repro` 和数据盘上的既有数据，不重复下载或重配环境。阶段一环境记录见 [environment_info.txt](environment_info.txt)，代码版本见 [commits.txt](commits.txt)。
+环境、commit、数据下载校验及安装记录沿用第一阶段：RTX 3080 Ti 12 GiB、CC 8.6，Python 3.11.6、PyTorch 2.1.1+cu121、CUDA Toolkit 12.1、GCC/G++ 9.4。使用既有 Conda 环境 `/root/autodl-tmp/arc_repro` 和数据盘上的既有数据，不重复下载或重配环境。阶段一环境记录见 [environment_info.txt](../stage1/environment_info.txt)，代码版本见 [commits.txt](../stage1/commits.txt)。
 
 Playroom 使用 1264×832 原始分辨率，DrJohnson 使用 1332×876 原始分辨率。训练均为 7000 steps、seed 0、官方 `--eval` 划分、`--data_device cpu`、原优化器、densification 和 SH 设置。每种实现同一 CUDA 扩展；训练 stdout 的模式/阈值标记均已核对。实验串行使用单张 GPU。`nvidia-smi` 运行前快照和逐秒采样均保留；没有观察到其他计算进程。显存、温度、功耗、时钟和利用率为采样指标，短于采样周期的峰值可能漏掉。
 
@@ -44,11 +46,11 @@ Playroom 使用 1264×832 原始分辨率，DrJohnson 使用 1332×876 原始分
 | SW-B | 10.370 ± 0.052 | 4.782 ± 0.014 | 3.455× |
 | SW-S | 19.001 ± 0.072 | 13.345 ± 0.070 | 1.238× |
 
-这里 SD 是三个 checkpoint profile 均值之间的样本标准差；view 和单次 backward 样本的 SD 另见 [repeated_kernel_profiles.csv](stage2/results/repeated_kernel_profiles.csv)。
+这里 SD 是三个 checkpoint profile 均值之间的样本标准差；view 和单次 backward 样本的 SD 另见 [repeated_kernel_profiles.csv](results/repeated_kernel_profiles.csv)。
 
 ## 4. 固定工作负载 Threshold 消融与梯度验证
 
-固定 Playroom Baseline 7000-step PLY（SHA-256 在 raw CSV），Gaussian 数 1,578,542；相机索引 0、7、14、21、28，分辨率和 loss 与训练相同。对每个 mode/threshold 启动独立进程，避免 Rasterizer 缓存环境变量；每个视角 20 次 warm-up、50 次 CUDA Event `loss.backward()` 测量，独立 PyTorch Profiler capture 单个 backward kernel。无 optimizer step、无 densification、无参数更新；每次 backward 重建计算图并清空 `.grad`。Baseline 加 SW-B/SW-S × 9 阈值 × 3 个独立进程共 57 个有效配置、14,250 次正式 backward 样本、285 个 kernel profile 样本。每个方法/阈值完整统计包含均值、中位数、样本 SD、P95、进程均值 SD 和相对 Baseline speedup，见 [threshold_ablation.csv](stage2/results/threshold_ablation.csv) 与 per-view 明细。
+固定 Playroom Baseline 7000-step PLY（SHA-256 在 raw CSV），Gaussian 数 1,578,542；相机索引 0、7、14、21、28，分辨率和 loss 与训练相同。对每个 mode/threshold 启动独立进程，避免 Rasterizer 缓存环境变量；每个视角 20 次 warm-up、50 次 CUDA Event `loss.backward()` 测量，独立 PyTorch Profiler capture 单个 backward kernel。无 optimizer step、无 densification、无参数更新；每次 backward 重建计算图并清空 `.grad`。Baseline 加 SW-B/SW-S × 9 阈值 × 3 个独立进程共 57 个有效配置、14,250 次正式 backward 样本、285 个 kernel profile 样本。每个方法/阈值完整统计包含均值、中位数、样本 SD、P95、进程均值 SD 和相对 Baseline speedup，见 [threshold_ablation.csv](results/threshold_ablation.csv) 与 [per-view 明细](results/threshold_latency_by_view.csv)。
 
 | 实现 | 最低 kernel latency 阈值 | Kernel latency / speedup | 最低 full-backward latency 阈值 | Full backward / speedup |
 |---|---:|---:|---:|---:|
@@ -62,7 +64,7 @@ Playroom 使用 1264×832 原始分辨率，DrJohnson 使用 1332×876 原始分
 
 所有优化路径梯度均有限。梯度与 Baseline 相比，所有配置的最大绝对误差不超过约 `1.11e-4`，跨视角平均相对 L2 误差约为 SW-B `7.4e-5–6.1e-4`、SW-S `3.8e-4–9.0e-4`；Baseline 重复参考本身的相对 L2 差异均值约 `4.26e-4`。浮点归约顺序变化允许产生低位差异，不要求 bitwise identity。详细每视角数据见 `gradient_validation.csv`。
 
-图表： [threshold latency](stage2/figures/threshold_backward_latency.pdf)、[threshold speedup](stage2/figures/threshold_speedup.pdf)、[per-view curves](stage2/figures/threshold_latency_by_view.pdf)、[gradient error](stage2/figures/gradient_error.pdf)。误差字段区分 pooled iteration SD、process-mean SD、view SD；图注注明所用口径。
+图表： threshold latency（原文件 `figures/threshold_backward_latency.pdf`）、threshold speedup（原文件 `figures/threshold_speedup.pdf`）、per-view curves（原文件 `figures/threshold_latency_by_view.pdf`）、gradient error（原文件 `figures/gradient_error.pdf`）。误差字段区分 pooled iteration SD、process-mean SD、view SD；图注注明所用口径。
 
 ## 5. DrJohnson 跨场景验证
 
@@ -76,7 +78,7 @@ Playroom 使用 1264×832 原始分辨率，DrJohnson 使用 1332×876 原始分
 
 正式训练 `n=1`，因此不报告 run-to-run SD。固定状态 full-backward 每组 750 个 CUDA Event 样本；kernel 每组 15 个 per-view profiler 结果。质量 CSV 的 `*_test_view_sd` 是 33 个相机之间的 SD，不是重复运行标准差。
 
-Playroom 到 DrJohnson，Gaussian 数从约 1.577M 增至 1.882M，分辨率像素数也略增。Measured E2E speedup 接近（SW-B 1.418× vs 1.416×，SW-S 1.124× vs 1.124×）；固定状态 kernel speedup 在 DrJohnson 稍低（SW-B 3.362× vs Playroom threshold 8 的 3.503×；SW-S 1.243× vs 1.261×）。这是两种场景的实测差异；由于未取得 atomic transaction 或地址争用计数，不能断言差异来自更多或更少的原子冲突。测试集同视角对照见 [render comparison](stage2/figures/render_comparison.pdf)，性能见 [cross-scene speedup](stage2/figures/cross_scene_speedup.pdf)。
+Playroom 到 DrJohnson，Gaussian 数从约 1.577M 增至 1.882M，分辨率像素数也略增。Measured E2E speedup 接近（SW-B 1.418× vs 1.416×，SW-S 1.124× vs 1.124×）；固定状态 kernel speedup 在 DrJohnson 稍低（SW-B 3.362× vs Playroom threshold 8 的 3.503×；SW-S 1.243× vs 1.261×）。这是两种场景的实测差异；由于未取得 atomic transaction 或地址争用计数，不能断言差异来自更多或更少的原子冲突。测试集同视角对照见 render comparison（原文件 `figures/render_comparison.pdf`），性能见 cross-scene speedup（原文件 `figures/cross_scene_speedup.pdf`）。
 
 ## 6. SW-B 与 SW-S 的性能差异
 
@@ -95,7 +97,7 @@ Playroom 到 DrJohnson，Gaussian 数从约 1.577M 增至 1.882M，分辨率像�
 | SW-B | 2.411× | 1.641× | 1.601× | 1.388× | 1.361× | 1.418× |
 | SW-S | 1.293× | 1.178× | 1.152× | 1.121× | 1.109× | 1.124× |
 
-插桩 profile 的 iteration prediction 相对误差分别 −2.43% 和 −2.21%。未插桩正式三次运行的 Loop speedup 为 SW-B 1.511×、SW-S 1.147×；其 CUDA Event interval speedup 为 1.696×、1.184×。固定状态 Rasterizer kernel speedup（SW-B 约 3.5×、SW-S 约 1.26×）是更窄的计时范围，不能拿它直接代替完整 backward 加速后推训练总时间。分层对照图见 [multi-level speedup](stage2/figures/multi_level_speedup.pdf) 和 [Amdahl comparison](stage2/figures/amdahl_speedup.pdf)。
+插桩 profile 的 iteration prediction 相对误差分别 −2.43% 和 −2.21%。未插桩正式三次运行的 Loop speedup 为 SW-B 1.511×、SW-S 1.147×；其 CUDA Event interval speedup 为 1.696×、1.184×。固定状态 Rasterizer kernel speedup（SW-B 约 3.5×、SW-S 约 1.26×）是更窄的计时范围，不能拿它直接代替完整 backward 加速后推训练总时间。分层对照图见 multi-level speedup（原文件 `figures/multi_level_speedup.pdf`） 和 Amdahl comparison（原文件 `figures/amdahl_speedup.pdf`）。
 
 另对每种模式同一完整训练记录的 early 101–200、middle 3451–3550、late 6901–7000 三个 100-step 窗口做 backward Event 统计。高斯数量在初始化时为 37,005，末期分别约 1.574M、1.580M、1.574M；原训练脚本只在最终 testing iteration 写 `total_points`，所以中间窗口 Gaussian 数量不可测。阶段 latency 可观察，但不能只凭这些数据把变化归因于 Gaussian 数增长，也不能伪造中间数量。窗口内 SD 是同一次插桩训练的 iteration SD，不是 run SD。
 
@@ -107,13 +109,13 @@ ARC 论文 §7.2 在 RTX 4090 报告 ARC-SW 平均 gradient computation speedup 
 
 按所有独立训练/profile worker 的 wall-clock 记录，新增 GPU worker 总计 **5282.067 s（88.03 min）**。其中 Playroom threshold 57 次成功和 2 次失败尝试共 1734.991 s；成功部分 1700.204 s，失败记录保留 34.787 s。错误分别是 benchmark 参数对象初始化错误（在 GPU 测量前失败）和结果 CSV 字段列表遗漏（测量执行后采集器失败）；修复后使用新 attempt 完成，失败数据没有混入汇总。DrJohnson collector 首次假设数据集在仓库内而触发 `StopIteration`；现使用实际数据盘路径重跑 collector，训练/评估均未重复或丢弃。Amdahl post-processor 的首次 CSV assembly `KeyError` 同样已修复；失败调用未写表，之后成功处理既有数据。具体见 `logs/`。
 
-GPU 利用率 1 秒采样共覆盖 5235.4 s；对采样百分比积分约为 2984.4 GPU-busy-equivalent seconds（49.74 min），不含未单独采样的 render/metrics 评估作业。新增 r2/r3 与 DrJohnson render/metrics 的 tqdm 进度时间约 727 s，另加这部分后记录的 worker/progress 时间约 6009 s（100.15 min）；这不是额外精确 GPU busy 时间，render/metrics 包装器没有记录完整 process wall。计算细节见 [actual_resource_usage.txt](stage2/logs/actual_resource_usage.txt)。
+GPU 利用率 1 秒采样共覆盖 5235.4 s；对采样百分比积分约为 2984.4 GPU-busy-equivalent seconds（49.74 min），不含未单独采样的 render/metrics 评估作业。新增 r2/r3 与 DrJohnson render/metrics 的 tqdm 进度时间约 727 s，另加这部分后记录的 worker/progress 时间约 6009 s（100.15 min）；这不是额外精确 GPU busy 时间，render/metrics 包装器没有记录完整 process wall。计算细节当时写入 `logs/actual_resource_usage.txt`，该原始记录未随当前仓库提交。
 
 数据盘为 50 GiB；开始时约有 18 GiB 可用，结束时 43 GiB 已用、8.0 GiB 可用。所有数据、模型和日志均在现有数据盘，没有清理或覆盖既有结果。主要限制：每个场景只用 seed 0；Playroom 有三次训练，DrJohnson 每种方法只有一次；性能计数器受系统权限限制；中间 Gaussian 数未记录；显存和利用率是 1 秒采样；误差条统计口径随图注明确；无 ARC-HW 实验。
 
-## 10. 复现命令
+## 10. 历史复现命令
 
-在仓库根目录使用现有环境；包装脚本串行执行，并在完整配置存在时跳过，遇到不完整目录时拒绝覆盖：
+以下保留原实验机器的执行命令与目录约定；当前安装和新输出运行方式见[仓库 README](../../README.md)。其中 Amdahl 流程依赖 `patches/train_backward_event_instrumentation.patch`，此补丁未归档，相关命令在当前仓库不能原样重跑；已归档结果仍见 [amdahl_analysis.csv](results/amdahl_analysis.csv)。
 
 ```bash
 source /root/miniconda3/etc/profile.d/conda.sh
@@ -134,7 +136,7 @@ bash reproduction/stage2/scripts/evaluate_drjohnson.sh
 bash reproduction/stage2/scripts/run_cross_scene_fixed_benchmark.sh
 python reproduction/stage2/scripts/collect_drjohnson.py --repo-root .
 
-# 全训练 Amdahl 计时（脚本临时修改 train.py 并自动恢复）
+# 历史 Amdahl 命令：所需插桩补丁未包含在当前仓库
 bash reproduction/stage2/scripts/run_amdahl_profiles.sh
 python reproduction/stage2/scripts/analyze_amdahl.py --repo-root .
 python reproduction/stage2/scripts/plot_stage2_final.py --stage-root reproduction/stage2
@@ -147,4 +149,4 @@ python reproduction/stage2/scripts/plot_stage2_final.py --stage-root reproductio
 - Threshold 与梯度：`results/threshold_ablation.csv`、`results/threshold_latency_by_view.csv`、`results/gradient_validation_summary.csv`。
 - DrJohnson：`results/cross_scene_benchmark.csv`、`results/cross_scene_fixed_workload.csv`、`results/cross_scene_quality.csv`。
 - Amdahl 与 phase：`results/amdahl_analysis.csv`、`results/training_stage_profile.csv`。
-- PNG 和 PDF 图表：`figures/`。运行命令、GPU 状态、采样和 stdout：`logs/` 与各 `results/*_raw/` attempt 目录。
+- 原 PNG/PDF 图表写入 `figures/`；原运行命令、GPU 状态、采样和 stdout 写入 `logs/` 与 `results/*_raw/` attempt 目录。当前 GitHub 未包含这些目录，保留的是上述紧凑 CSV 和脚本源码。

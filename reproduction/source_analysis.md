@@ -12,8 +12,10 @@ Original SSIM 使用 11×11 Gaussian grouped conv2d 计算 x/y 局部统计量�
 
 ## Stage 3 patch
 
-个人接入以 source/stage3_integration.diff 为准，它是 Stage 3 保存的 patch。当前 worktree 后来包含 Stage 4 修改；整个当前 worktree diff 没有被误当作 Stage 3 工作。Fused SSIM upstream 源和 ARC Rasterizer 算法均未修改。
+Stage 3 接入补丁见 [`stage3/patches/train_fused_ssim.diff`](stage3/patches/train_fused_ssim.diff)。早期工作区在保存该补丁后还尝试过 Stage 4；这是当时的开发记录，不表示当前仓库的工作区状态。课程报告采用 Stage 3 及后续 30k 扩展，当前运行入口见 [Stage 3 README](stage3/README.md) 与 [30k README](final_extension/README.md)。Fused SSIM upstream 源和 ARC Rasterizer 算法均未修改。
 
 ## 性能计数边界
 
-Stage 2 三个训练 checkpoint 的五视角 profiler target kernel 汇总 SW-B 为 3.455×；Stage 3 factorial 固定 checkpoint 的 Baseline 17.988 ms / SW-B 5.4244 ms，约 3.316×。固定 checkpoint component profile、训练 Event、loop wall 和 E2E wall 口径不同。Nsight Compute 记录 ERR_NVGPUCTRPERM，因此没有报告硬件 atomic 数、occupancy、warp stall 或带宽。
+Stage 2 三个训练 checkpoint 的五视角 profiler target kernel 汇总 SW-B 为 3.455×。Stage 3 早期的分开组件测量为 Baseline 17.988 ms、SW-B 5.4244 ms，时间比约 3.316×，保留在 [`factorial_ablation.csv`](stage3/results/factorial_ablation.csv) 的历史组件列中。最终报告采用随后统一的四组、同一 checkpoint 测量：[`factorial_fixed_summary.csv`](stage3/results/factorial_fixed_summary.csv) 中 A、B 的 kernel 均时分别为 17.7256、5.626 ms，加速比 `T_A/T_B` 为 3.151×；对应 Amdahl 结果是 [`amdahl_analysis_v2.csv`](stage3/results/amdahl_analysis_v2.csv) 中的 `Unified same-checkpoint factorial fixed workload` 行。
+
+固定 checkpoint component profile、训练 Event、loop wall 和 E2E wall 口径不同。Nsight Compute 记录 ERR_NVGPUCTRPERM，因此没有报告硬件 atomic 数、occupancy、warp stall 或带宽。

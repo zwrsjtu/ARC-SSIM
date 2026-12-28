@@ -33,7 +33,7 @@ Stage 1–3 已完成 ARC 复现与 Torch/Fused SSIM 的 2×2 消融。本补充
 - ARC-SW-B + Fused SSIM 对 Baseline：1481.458 / 975.539 = **1.519×**，耗时下降 34.15%。
 - 组合对 ARC-SW-B：1158.330 / 975.539 = **1.187×**，在 ARC 基础上再减少 **15.78%** E2E 时间。
 
-训练 loop 和 E2E 的绝对差分别约 7.95、8.18、8.10 秒，主要覆盖训练进程启动和外围开销。Loop wall 包含训练内评估、保存、densification 和 optimizer；CUDA Event 区间仅从迭代开始到 backward 完成，不含 optimizer、densification、训练内评估与保存。因而 Event speedup（Baseline/ARC/组合为 1.000×/1.453×/1.923×）不能代替 E2E speedup。
+训练 loop 和 E2E 的绝对差分别约 7.95、8.18、8.10 秒，主要覆盖训练进程启动和外围开销。Loop wall 包含训练内评估、保存、densification 和 optimizer；CUDA Event 区间仅从迭代开始到 backward 完成，不含 optimizer、densification、训练内评估与保存。因而 Event speedup（Baseline/ARC/组合为 1.000×/1.454×/1.923×）不能代替 E2E speedup。
 
 ## 4. 训练阶段与规模变化
 
@@ -51,7 +51,9 @@ Baseline 的 CUDA Event 均值从 1–5k 的 27.650 ms 升至 10–15k 的 40.55
 
 30k 时组合相对 Baseline 的 PSNR 高 0.1705 dB，SSIM 低 0.000382，LPIPS 高 0.000241；指标方向略有不同，绝对差都很小。单次训练不足以证明质量统计等价。Gaussian 数也存在约 0.84% 的组间差异，可能由训练轨迹和浮点累加顺序差异共同造成，不能将它单独归因于 Fused SSIM。
 
-`time_to_quality.csv` 只列出 7k/15k/30k 的真实评估点，不插值质量曲线；所有 261 个视角-方法-步数组合的原始指标在 [`long_training_per_view_quality.csv`](results/long_training_per_view_quality.csv)。其时间取自 tqdm 在相应迭代、训练期评估执行前显示的 loop elapsed，分辨率约 1 秒；它不是完整 wall-to-quality，因为同一步的测试集评估/存盘开销没有加入该时间值。
+[`time_to_quality.csv`](results/time_to_quality.csv) 保留 7k/15k/30k 三个检查点的质量与 tqdm 最后刷新时间；所有 261 个视角-方法-步数组合的原始指标在 [`long_training_per_view_quality.csv`](results/long_training_per_view_quality.csv)。归档日志中，7k 和 15k 的最后刷新值已经包含该步评估及保存，30k 则在末次评估前关闭进度条。例如基线 7k 先后显示 247、260、277 秒，CSV 保留最后的 277 秒。这些时间的边界不同，不能作为统一的 wall-to-quality。
+
+最终课程报告 §8.2 使用 [`training_scalars.csv`](results/training_scalars.csv) 中每次评估前的 `train_loss_patches/total_loss` 时间戳，减去第 1 步同一标量的时间戳。该口径包含此前的评估，排除启动、首步前段和当前评估；基线 7k 对应 247.09 秒。原始 CSV 保持归档值，图中的质量变化仍以训练步数为横轴，三个检查点不用于推算首次达标时间。
 
 ## 6. 渲染图
 

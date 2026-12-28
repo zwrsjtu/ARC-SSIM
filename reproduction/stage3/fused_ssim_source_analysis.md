@@ -9,8 +9,8 @@ The only new training optimization in this stage is the official Fused SSIM oper
 - Fused SSIM upstream code: https://github.com/rahul-goel/fused-ssim, checkout `a7c48d6dd7ac6dc39a7958c7c4452e0b10418f38`.
 - ARC loss source: `utils/loss_utils.py`.
 - ARC integration: `train.py`, `calculate_ssim()` and `training()`.
-- Upstream operator wrapper: `reproduction/stage3/vendor/fused-ssim/fused_ssim/__init__.py`.
-- Upstream CUDA implementation: `reproduction/stage3/vendor/fused-ssim/ssim.cu`.
+- Upstream operator wrapper: [`third_party/fused-ssim/fused_ssim/__init__.py`](https://github.com/rahul-goel/fused-ssim/blob/a7c48d6dd7ac6dc39a7958c7c4452e0b10418f38/fused_ssim/__init__.py).
+- Upstream CUDA implementation: [`third_party/fused-ssim/ssim.cu`](https://github.com/rahul-goel/fused-ssim/blob/a7c48d6dd7ac6dc39a7958c7c4452e0b10418f38/ssim.cu).
 
 Taming 3DGS describes using separable horizontal and vertical 1D Gaussian convolutions and a fused SSIM evaluation. This stage adopts that loss operator only; its densification, optimizer, rasterizer, and other training changes are out of scope.
 
@@ -25,7 +25,7 @@ L = (1 - lambda_dssim) * mean(abs(render - target))
   + lambda_dssim * (1 - mean(SSIM_map))
 ```
 
-The implementation uses FP32 RGB tensors in `[0,1]`; the ground-truth tensor does not require gradients.
+The implementation uses FP32 RGB tensors. The ground-truth image is normalized to `[0,1]` and does not require gradients. Both loss backends receive the same rendered image without an additional upper clamp; rendered values can exceed 1.
 
 ## Fused SSIM implementation
 
@@ -46,12 +46,14 @@ Thus, the tested optimization fuses tile loading, the two separable convolution 
 
 ## Mathematical and numerical equivalence
 
-At the real-number level both implementations use the same SSIM formula, 11-tap Gaussian neighborhood, zero-padded `same` map, C1/C2, and full-map mean. The fused implementation's finite-precision evaluation order differs, and it clamps variances and map values. Therefore equivalence is mathematical up to floating-point behavior, not bitwise identity.
+Both implementations use the same SSIM formula, 11-tap Gaussian neighborhood, zero-padded `same` map, C1/C2, and full-map mean. Where the variance and map clamps are inactive, the local-moment expressions and their derivatives agree. In finite precision the fused implementation changes the evaluation order and applies the clamps described above. It zeroes the stored derivatives when a map value is clipped, while the variance clamp has no separate derivative mask. The checks below quantify numerical differences for the tested inputs.
 
 Measured FP32 checks are in `results/ssim_correctness.csv` and `results/ssim_gradient_validation.csv`. Real Playroom render/GT SSIM differed by `4.64e-5` absolute; DrJohnson differed by `2.03e-6`. Their gradient relative-L2 errors were `6.06e-4` and `2.34e-4`, with cosine similarity above `0.9999998`. All tested outputs and gradients were finite. On an identical-image input, the absolute gradient discrepancy was only `1.82e-9`; the large relative-L2 value is ill-conditioned because the reference gradient norm is only `7.19e-9` (`results/ssim_numerical_audit.csv`). On a constant image pair, the FP32 scalar discrepancy was `2.26e-4`: the Fused value was closer to a same-window FP64 reference (error `3.40e-5`) than the original FP32 result (error `2.60e-4`). This is the observed effect of cancellation and the explicit variance clamp, not an arbitrary tolerance adjustment.
+
+These values describe the archived inputs. The current fresh-output validation command uses different synthetic sizes and an epsilon-`1e-3` finite-difference check. The report's refined check used epsilon `0.01`. See the [fixture and result-file mapping](README.md#fresh-validation-and-the-reports-archived-results) for the exact dimensions, recorded seeds and CSV sources.
 
 ## Build and compatibility
 
 Upstream README lists tests on newer combinations (Torch 2.3.1/cu118, 2.4.1/cu124, 2.5.1/cu124). This checkout compiled and imported in the existing ARC environment (Torch 2.1.1, runtime/toolkit CUDA 12.1, GCC 9.4, RTX 3080 Ti CC 8.6) without upgrading it. The upstream setup uses `CUDA_ARCHITECTURES=86`; the build also had `TORCH_CUDA_ARCH_LIST=8.6`, and used the environment toolkit via `CUDA_HOME=/root/autodl-tmp/arc_repro`. No compatibility patch was needed in upstream CUDA source.
 
-See `logs/install_fused_ssim.log`, `environment_info.txt`, `commits.txt`, and the staged integration diff under `patches/` for environment and change provenance.
+Recorded environment and source versions are in [`environment_info.txt`](environment_info.txt) and [`commits.txt`](commits.txt); the integration diff is [`patches/train_fused_ssim.diff`](patches/train_fused_ssim.diff). The historical `logs/install_fused_ssim.log` is not included in this repository. Current installation commands are in the [root README](../../README.md#install).

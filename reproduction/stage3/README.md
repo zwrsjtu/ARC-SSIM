@@ -76,6 +76,25 @@ done
 
 Each microbenchmark process writes its summary, raw timing samples, profiler CSV and separate traces. CUDA Event timing and profiler capture are separate passes. The synthetic-only validation command does not regenerate the archived saved-image cases unless those image pairs are supplied.
 
+### Fresh validation and the report's archived results
+
+The validation command checks the current installation with synthetic inputs and a default seed of `20261225`. Several input sizes differ from those used for the archived correctness results. Sizes below are height × width:
+
+| Synthetic case | Current `validate_fused_ssim.py` | Archived `ssim_correctness.csv` |
+| --- | --- | --- |
+| Random pair | 63×71 | 64×71 |
+| Identical random images | 63×71, reusing the random case | 19×23 |
+| All-zero images | 47×59 | 41×53 |
+| Constant pair, values 0.37 and 0.62 | 48×61 | 47×59 |
+| Checkerboard | 65×67 | 63×67 |
+| Boundary case | 31×37 | 31×37 |
+
+The main archived correctness CSV does not record a random seed. Changing the current seed alone therefore does not establish an exact replay of the historical inputs. In particular, changing a constant image's dimensions changes the proportion of zero-padded boundary pixels and can change its mean SSIM.
+
+The report's forward and gradient values come from [`ssim_correctness.csv`](results/ssim_correctness.csv) and [`ssim_gradient_validation.csv`](results/ssim_gradient_validation.csv). Fresh runs write `ssim_forward_correctness.csv` and `ssim_gradient_correctness.csv` in the chosen output directory. Both paths use FP32, `same` zero padding, full-image means and loss weight `lambda_dssim=0.2`; their scalar values should be interpreted with the corresponding input fixtures. The current script reports errors and finite-value flags without applying a universal numerical acceptance threshold.
+
+The current finite-difference spot check uses epsilon `1e-3` on the 63×71 random case, at pixels `(1,31,35)` and `(0,0,0)` in `(channel,y,x)` order. The report uses the separate [`ssim_finite_difference_refined.csv`](results/ssim_finite_difference_refined.csv): epsilon `0.01`, a 64×71 random input and pixels `(1,32,35)` and `(0,0,0)`. Its historical procedure is recorded in [`audit_ssim_numerics.py`](scripts/audit_ssim_numerics.py), which sets seed `20261221`; that seed applies to this audit and does not identify the main archived correctness run. The audit also produced [`ssim_numerical_audit.csv`](results/ssim_numerical_audit.csv) for near-zero gradients and the constant-image FP64 comparison. It writes to fixed archive paths and refuses to replace existing files.
+
 ## Archived scripts and result files
 
 Use the direct evaluation commands above instead of the older evaluation/profile wrappers that hardcode `/root/autodl-tmp/arc_repro`. The historical `aggregate_factorial_results.py` expects old log names under `reproduction/stage3/logs/`; it does not directly accept the new `LOG_ROOT` layout. Other historical aggregators/profile wrappers use fixed, already populated result paths. Their archived CSVs remain available for inspecting the reported summaries; they are not a portable fresh-output aggregation workflow as checked in.
