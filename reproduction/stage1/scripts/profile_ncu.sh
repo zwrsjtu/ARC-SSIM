@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 PLAYROOM_PATH="${PLAYROOM_PATH:-/root/autodl-tmp/datasets/tandt_db/db/playroom}"
 ENV_PREFIX="${ENV_PREFIX:-/root/autodl-tmp/arc_repro}"
 set +u

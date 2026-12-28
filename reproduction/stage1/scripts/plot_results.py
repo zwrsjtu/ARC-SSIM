@@ -137,7 +137,7 @@ def make_render_comparison(root, repo, iterations):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3])
     parser.add_argument("--iterations", type=int, default=7000)
     args = parser.parse_args()
     repo = args.root.resolve()

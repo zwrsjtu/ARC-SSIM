@@ -39,8 +39,8 @@ def calculate_ssim(image, target, backend):
         return torch_ssim(image, target)
     if fused_ssim is None:
         raise RuntimeError("SSIM backend 'fused' selected, but fused_ssim could not be imported")
-    # CHW -> NCHW is a view. Inputs remain FP32 in [0, 1], and upstream Fused
-    # SSIM computes gradients for image only, as the original training needs.
+    # Both backends use the same unclamped render, which can exceed [0, 1].
+    # Unsqueeze adds a batch dimension. Fused SSIM differentiates image only.
     return fused_ssim(image.unsqueeze(0), target.unsqueeze(0), padding="same")
 
 def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoint_iterations, checkpoint, debug_from, ssim_backend, stage_timing_interval=0):
@@ -62,12 +62,12 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
     viewpoint_stack = None
     ema_loss_for_log = 0.0
     progress_bar = tqdm(range(first_iter, opt.iterations), desc="Training progress")
+    previous_stage_iteration = first_iter
     first_iter += 1
     iteration_event_ms = []
     training_loop_start_epoch_s = time.time()
     training_loop_start = time.perf_counter()
     stage_timing_rows = []
-    previous_stage_iteration = 0
     previous_stage_event_index = 0
     previous_stage_wall = training_loop_start
     for iteration in range(first_iter, opt.iterations + 1):        

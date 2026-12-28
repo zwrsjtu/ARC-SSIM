@@ -18,44 +18,77 @@ The archived experiment files, including the 30k extension, are present at commi
 
 ## Tested environment
 
-The recorded target is one NVIDIA RTX 3080 Ti (12 GiB, compute capability 8.6), Python 3.11.6, PyTorch 2.1.1, CUDA Toolkit 12.1, NumPy 1.26.4, MKL 2023.1.0 and GCC/G++ 9.4. The host driver in archived snapshots changed between Stage 1/2 and Stage 3; see each stage's `environment_info.txt`. Use Linux with a working NVIDIA driver, Conda and a CUDA 12.1-compatible C++ compiler. The environment file is `environment-stage3.yml`; the additional NumPy/MKL pins below retain the recorded versions.
+The recorded target is Linux with one NVIDIA RTX 3080 Ti (12 GiB, compute capability 8.6), a CUDA 12.1-compatible driver, GCC/G++ 9.4, Python 3.11.6 and PyTorch 2.1.1. Use Conda with [environment-stage3.yml](environment-stage3.yml) for the complete set of package constraints. Driver versions in the historical snapshots vary by stage.
 
 ## Install
 
-Run these commands in Bash. Initialize nested dependencies, including the rasterizer's GLM submodule, before building the extensions:
+Run the following in Bash. Initialize the rasterizer's nested GLM dependency and the pinned Fused SSIM before fetching simple-knn. The optional viewer is not required.
 
 ```bash
 set -eo pipefail
 git clone https://github.com/zwrsjtu/ARC-SSIM.git
 cd ARC-SSIM
 git submodule update --init --recursive \
-  submodules/diff-gaussian-rasterization \
-  submodules/simple-knn \
-  third_party/fused-ssim
+  submodules/diff-gaussian-rasterization third_party/fused-ssim
+git submodule update --init --recursive submodules/simple-knn
+```
 
-conda env create -f environment-stage3.yml
-conda activate arc_ssim_repro
+**Recovery only.** If INRIA returns a busy page or an invalid Git response, retry the last command. If the service remains unavailable, run this from the repository root to fetch the same Git object from an alternate remote. Stop if the commit differs. Do not use the tip of the alternate branch.
 
-# The YAML omits these recorded NumPy/MKL pins; matplotlib is used by plotting scripts.
-conda install --override-channels -c pytorch -c nvidia -c conda-forge -c defaults \
-  python=3.11.6 pytorch=2.1.1 torchvision=0.16.1 torchaudio=2.1.1 \
-  pytorch-cuda=12.1 cuda-toolkit=12.1 numpy=1.26.4 mkl=2023.1.0 matplotlib
+```bash
+set -eo pipefail
+git -c submodule.submodules/simple-knn.url=https://github.com/yzslab/simple-knn.git \
+  submodule update --init --recursive submodules/simple-knn
+git -C submodules/simple-knn fsck --full
+test "$(git -C submodules/simple-knn rev-parse HEAD)" = "$(git rev-parse HEAD:submodules/simple-knn)"
+```
 
-export CUDA_HOME="${CONDA_PREFIX}"
-export PATH="${CUDA_HOME}/bin:${PATH}"
-export LD_LIBRARY_PATH="${CUDA_HOME}/lib:${CUDA_HOME}/lib64${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+**Environment and build.** Choose an unused absolute prefix, optionally by setting `ARC_ENV_PREFIX` before running this block. The YAML solves the project dependencies together. Keep this shell active for the steps below.
+
+```bash
+set -eo pipefail
+git submodule status --recursive
+source "$(conda info --base)/etc/profile.d/conda.sh"
+export ARC_ENV_PREFIX="${ARC_ENV_PREFIX:-$(dirname "$PWD")/arc_ssim_repro}"
+conda env create --prefix "$ARC_ENV_PREFIX" --file environment-stage3.yml
+conda activate "$ARC_ENV_PREFIX"
+
+export CUDA_HOME="$CONDA_PREFIX"
+export PATH="$CUDA_HOME/bin:$PATH"
+export LD_LIBRARY_PATH="$CUDA_HOME/lib:$CUDA_HOME/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# RTX 3080 Ti. Adjust both values for a different GPU.
 export TORCH_CUDA_ARCH_LIST="8.6"
 export CUDA_ARCHITECTURES="86"
 
-# Build the pinned CUDA extensions for this GPU/toolchain.
+command -v nvcc
+nvcc --version
+nvcc --version | grep -F 'V12.1.105'
+python - <<'PY'
+import numpy, torch
+from torch.utils.cpp_extension import CUDAExtension
+print("PyTorch", torch.__version__, "CUDA runtime", torch.version.cuda, "NumPy", numpy.__version__)
+print(torch.cuda.get_device_name(0), torch.cuda.get_device_capability(0))
+assert torch.__version__.split("+")[0] == "2.1.1" and torch.version.cuda == "12.1"
+assert numpy.__version__ == "1.26.4"
+PY
+
 python -m pip install --no-build-isolation submodules/diff-gaussian-rasterization
 python -m pip install --no-build-isolation submodules/simple-knn
 python -m pip install --no-build-isolation third_party/fused-ssim
+python -m pip check
+python - <<'PY'
+import importlib, sys, torch
+from pathlib import Path
+for name in ("diff_gaussian_rasterization._C", "simple_knn._C", "fused_ssim", "fused_ssim_cuda"):
+    path = Path(importlib.import_module(name).__file__).resolve()
+    print(name, path)
+    assert path.is_relative_to(sys.prefix), f"Unexpected extension path: {path}"
+PY
 ```
 
-`TORCH_CUDA_ARCH_LIST` is used by the PyTorch extensions; the pinned Fused SSIM build reads `CUDA_ARCHITECTURES`. The values above target the measured RTX 3080 Ti. Set both to the appropriate capability for a different GPU. Keep the environment and CUDA variables active for the commands below, and run from the repository root.
+PyTorch extensions use `TORCH_CUDA_ARCH_LIST` and Fused SSIM reads `CUDA_ARCHITECTURES`. For another compatible GPU use its actual compute capability in dotted and integer form, respectively. Keep the GPU visible for the import checks. Use the pinned DISTWAR rasterizer throughout.
 
-Do not use the regular 3DGS rasterizer in place of the pinned DISTWAR submodule. `SIBR_viewers` is an optional upstream viewer submodule and is not required for training, rendering or metric evaluation.
+The previous two-step install failed during the second solve with Rattler on the validation host. A separate build with setuptools 84.2.1 failed because PyTorch's extension helper imported the missing `pkg_resources`. The YAML records the working build combination, including NVCC, CCCL, setuptools and wheel. Individual pins were not tested for necessity. The toolkit metapackage can resolve components of different versions. Check the actual compiler above, since `nvidia-smi` reports driver capability.
 
 ## Dataset
 
@@ -111,7 +144,9 @@ for group in A B C D; do
 done
 ```
 
-`results.json` contains per-checkpoint means and `per_view.json` contains individual test-view scores. Training writes `training_timing.csv` and `training_loop_summary.csv` inside each model directory.
+`results.json` contains per-checkpoint means and `per_view.json` contains individual test-view scores. Each checkpoint needs a nonempty set of matching RGB or RGBA files in `renders/` and `gt/`. Metrics use RGB channels. Identical images give positive infinite PSNR, written as numeric `Infinity` (Python JSON extension, also accepted by the CPU aggregation scripts). For multiple models, failures are reported on stderr and the process exits nonzero after trying the remaining models. Input or scoring errors leave that model's previous JSON files untouched. Check the exit code before using them.
+
+Training writes `training_timing.csv` and `training_loop_summary.csv` inside each model directory.
 
 ## Reproduction entry points
 
@@ -124,12 +159,16 @@ done
 
 The new-run paths above avoid the following unresolved legacy-script issues:
 
-- Stage 1 wrappers still calculate the repository root for their old directory layout and refer to `reproduction/scripts/`. Use the direct training/render/metric commands above; changing the ARC mode selects the corresponding implementation.
+- Stage 1 wrappers now resolve the repository and scripts under the current layout. They still use historical paths and output conventions. The old setup script references missing environment specs. Use the installation and direct commands above for new runs.
 - The Stage 2 Amdahl runner requires `reproduction/stage2/patches/train_backward_event_instrumentation.patch`, which is not included in this snapshot. Its archived CSVs are available, but that runner cannot regenerate them as checked in.
-- Stage 2's original threshold wrapper writes to fixed archived result paths. Its `run_threshold_sweep_safe.sh` alternative currently reads a local variable before assignment under `set -u`; it also needs a code fix before use. Neither is presented here as a ready-to-run fresh-output workflow.
+- Stage 2's original threshold wrapper writes to fixed archived result paths. The `run_threshold_sweep_safe.sh` alternative now initializes the threshold before deriving the run label and requires a fresh run directory. The full historical sweep was not repeated.
 - Some Stage 3 evaluation/profile wrappers hardcode `/root/autodl-tmp/arc_repro`, and the historical aggregators expect old log names and fixed result paths. Use the commands in the Stage 3 README for new measurements.
 
-These documentation recipes were checked against the current interfaces and archived evidence. A clean-environment GPU rerun was not performed for this README update.
+## Validation scope
+
+On a fresh RTX 3080 Ti setup, the corrected environment ran all three CUDA extensions, 100 steps each of A/B/C/D and SW-S, and the complete 7,000-step Baseline/Torch training. A subsequent regression rendered and scored that checkpoint on all 29 Playroom test views. This covers one model. The full repeated runs, 30k training and complete multi-model evaluation workflow have not been rerun.
+
+Run the focused regression suite in the active environment with `CUDA_VISIBLE_DEVICES="" python -m unittest discover -s tests`. It uses temporary inputs and CPU stand-ins for expensive external commands. The suite does not train the published models.
 
 ## Results
 

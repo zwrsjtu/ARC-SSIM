@@ -9,95 +9,105 @@
 # For inquiries contact  george.drettakis@inria.fr
 #
 
+import json
+import math
+import sys
+from argparse import ArgumentParser
 from pathlib import Path
-import os
-from PIL import Image
+
 import torch
 import torchvision.transforms.functional as tf
-from utils.loss_utils import ssim
-from lpipsPyTorch import lpips
-import json
+from PIL import Image
 from tqdm import tqdm
+
+from lpipsPyTorch import lpips
 from utils.image_utils import psnr
-from argparse import ArgumentParser
+from utils.loss_utils import ssim
 
-def readImages(renders_dir, gt_dir):
-    renders = []
-    gts = []
-    image_names = []
-    for fname in os.listdir(renders_dir):
-        render = Image.open(renders_dir / fname)
-        gt = Image.open(gt_dir / fname)
-        renders.append(tf.to_tensor(render).unsqueeze(0)[:, :3, :, :].cuda())
-        gts.append(tf.to_tensor(gt).unsqueeze(0)[:, :3, :, :].cuda())
-        image_names.append(fname)
-    return renders, gts, image_names
 
-def evaluate(model_paths):
+def read_rgb(path):
+    if not path.is_file():
+        raise ValueError(f"Expected an image file: {path}")
+    with Image.open(path) as image:
+        if image.mode not in ("RGB", "RGBA"):
+            raise ValueError(f"Expected RGB or RGBA at {path}, got {image.mode}")
+        return tf.to_tensor(image)[:3].unsqueeze(0)
 
-    full_dict = {}
-    per_view_dict = {}
-    full_dict_polytopeonly = {}
-    per_view_dict_polytopeonly = {}
-    print("")
 
-    for scene_dir in model_paths:
+def read_pairs(method):
+    renders, gt = method / "renders", method / "gt"
+    names = {p.name for p in renders.iterdir()}
+    targets = {p.name for p in gt.iterdir()}
+    if names != targets:
+        raise ValueError(f"Unpaired images in {method}: {sorted(names ^ targets)}")
+    if not names:
+        raise ValueError(f"No paired images in {method}")
+    pairs = {}
+    for name in sorted(names):
+        image, target = read_rgb(renders / name), read_rgb(gt / name)
+        if image.shape != target.shape:
+            raise ValueError(f"Shape mismatch in {method}/{name}: {image.shape} vs {target.shape}")
+        pairs[name] = image, target
+    return pairs
+
+
+@torch.no_grad()
+def score_method(method, device):
+    pairs = read_pairs(method)
+    scores = {"SSIM": {}, "PSNR": {}, "LPIPS": {}}
+    for name, (image, target) in tqdm(pairs.items(), desc="Metric evaluation progress"):
+        image, target = image.to(device), target.to(device)
+        values = {
+            "SSIM": ssim(image, target).item(),
+            "PSNR": psnr(image, target).item(),
+            "LPIPS": lpips(image, target, net_type="vgg").item(),
+        }
+        for metric, value in values.items():
+            # Zero MSE has positive infinite PSNR. Keep the existing numeric
+            # Infinity representation used by Python's JSON reader and writer.
+            if not math.isfinite(value) and not (
+                metric == "PSNR" and value == math.inf and torch.equal(image, target)
+            ):
+                raise ValueError(f"Invalid {metric}={value} for {method}/{name}")
+            scores[metric][name] = value
+
+    means = {}
+    for metric, views in scores.items():
+        mean = torch.tensor(list(views.values())).mean().item()
+        if not math.isfinite(mean) and not (metric == "PSNR" and math.inf in views.values()):
+            raise ValueError(f"Invalid {metric} mean in {method}: {mean}")
+        means[metric] = mean
+        print(f"  {metric:<5}: {mean:12.7f}")
+    return means, scores
+
+
+def evaluate(model_paths, device="cuda:0"):
+    failed = False
+    for model in map(Path, model_paths):
+        print("Scene:", model)
         try:
-            print("Scene:", scene_dir)
-            full_dict[scene_dir] = {}
-            per_view_dict[scene_dir] = {}
-            full_dict_polytopeonly[scene_dir] = {}
-            per_view_dict_polytopeonly[scene_dir] = {}
+            test_dir = model / "test"
+            methods = sorted(path for path in test_dir.iterdir() if path.is_dir())
+            if not methods:
+                raise ValueError(f"No checkpoints in {test_dir}")
 
-            test_dir = Path(scene_dir) / "test"
+            summary, per_view = {}, {}
+            for method in methods:
+                print("Method:", method.name)
+                summary[method.name], per_view[method.name] = score_method(method, device)
 
-            for method in os.listdir(test_dir):
-                print("Method:", method)
+            # Validate all checkpoints before touching either previous result.
+            (model / "results.json").write_text(json.dumps(summary, indent=True))
+            (model / "per_view.json").write_text(json.dumps(per_view, indent=True))
+        except Exception as error:
+            print(f"Unable to compute metrics for {model}: {type(error).__name__}: {error}",
+                  file=sys.stderr)
+            failed = True
+    return 1 if failed else 0
 
-                full_dict[scene_dir][method] = {}
-                per_view_dict[scene_dir][method] = {}
-                full_dict_polytopeonly[scene_dir][method] = {}
-                per_view_dict_polytopeonly[scene_dir][method] = {}
-
-                method_dir = test_dir / method
-                gt_dir = method_dir/ "gt"
-                renders_dir = method_dir / "renders"
-                renders, gts, image_names = readImages(renders_dir, gt_dir)
-
-                ssims = []
-                psnrs = []
-                lpipss = []
-
-                for idx in tqdm(range(len(renders)), desc="Metric evaluation progress"):
-                    ssims.append(ssim(renders[idx], gts[idx]))
-                    psnrs.append(psnr(renders[idx], gts[idx]))
-                    lpipss.append(lpips(renders[idx], gts[idx], net_type='vgg'))
-
-                print("  SSIM : {:>12.7f}".format(torch.tensor(ssims).mean(), ".5"))
-                print("  PSNR : {:>12.7f}".format(torch.tensor(psnrs).mean(), ".5"))
-                print("  LPIPS: {:>12.7f}".format(torch.tensor(lpipss).mean(), ".5"))
-                print("")
-
-                full_dict[scene_dir][method].update({"SSIM": torch.tensor(ssims).mean().item(),
-                                                        "PSNR": torch.tensor(psnrs).mean().item(),
-                                                        "LPIPS": torch.tensor(lpipss).mean().item()})
-                per_view_dict[scene_dir][method].update({"SSIM": {name: ssim for ssim, name in zip(torch.tensor(ssims).tolist(), image_names)},
-                                                            "PSNR": {name: psnr for psnr, name in zip(torch.tensor(psnrs).tolist(), image_names)},
-                                                            "LPIPS": {name: lp for lp, name in zip(torch.tensor(lpipss).tolist(), image_names)}})
-
-            with open(scene_dir + "/results.json", 'w') as fp:
-                json.dump(full_dict[scene_dir], fp, indent=True)
-            with open(scene_dir + "/per_view.json", 'w') as fp:
-                json.dump(per_view_dict[scene_dir], fp, indent=True)
-        except:
-            print("Unable to compute metrics for model", scene_dir)
 
 if __name__ == "__main__":
-    device = torch.device("cuda:0")
-    torch.cuda.set_device(device)
-
-    # Set up command line argument parser
-    parser = ArgumentParser(description="Training script parameters")
-    parser.add_argument('--model_paths', '-m', required=True, nargs="+", type=str, default=[])
+    parser = ArgumentParser(description="Evaluate rendered test views on CUDA")
+    parser.add_argument("--model_paths", "-m", required=True, nargs="+")
     args = parser.parse_args()
-    evaluate(args.model_paths)
+    sys.exit(evaluate(args.model_paths))
